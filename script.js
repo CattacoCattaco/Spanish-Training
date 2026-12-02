@@ -1,7 +1,89 @@
-const QUESTION_INPUT = document.getElementById("question-input")
+const QUESTION_INPUT = document.getElementById("question-input");
+
+const Pronoun = {
+    YO: 0,
+    TU: 1,
+    EL: 2,
+    NOSOTROS: 3,
+    ELLOS: 4,
+};
+
+const ALL_PRONOUNS = [Pronoun.YO, Pronoun.TU, Pronoun.EL, Pronoun.NOSOTROS, Pronoun.ELLOS];
+
+const Tense = {
+    PRESENT: 0,
+    PRETERITE: 1,
+};
+
+class TenseConjugations {
+    constructor(pronouns, conjugations) {
+        this.conjugations = {};
+
+        for(let i = 0; i < pronouns.length; i++) {
+            this.addConjugation(pronouns[i], conjugations[i]);
+        }
+    }
+
+    addConjugation(pronoun, conjugation) {
+        this.conjugations[pronoun] = conjugation
+    }
+}
+
+class ConjugationSet {
+    constructor(tenses, tenseConjugations) {
+        this.tenses = {};
+
+        for(let i = 0; i < tenses.length; i++) {
+            this.addTense(tenses[i], tenseConjugations[i]);
+        }
+    }
+
+    addTense(tense, conjugations) {
+        this.tenses[tense] = conjugations;
+    }
+}
+
+const VERBS = ["hablar", "comer", "salir"];
+
+const REGULAR_CONJUGATIONS_AR = new ConjugationSet(
+    [ Tense.PRESENT, Tense.PRETERITE ],
+    [
+        new TenseConjugations(ALL_PRONOUNS, ["o", "as", "a", "amos", "an"]),
+        new TenseConjugations(ALL_PRONOUNS, ["é", "aste", "ó", "amos", "aron"]),
+    ]
+);
+const REGULAR_CONJUGATIONS_ER = new ConjugationSet(
+    [ Tense.PRESENT, Tense.PRETERITE ],
+    [
+        new TenseConjugations(ALL_PRONOUNS, ["o", "es", "e", "emos", "en"]),
+        new TenseConjugations(ALL_PRONOUNS, ["í", "iste", "ió", "imos", "ieron"]),
+    ]
+);
+const REGULAR_CONJUGATIONS_IR = new ConjugationSet(
+    [ Tense.PRESENT, Tense.PRETERITE ],
+    [
+        new TenseConjugations(ALL_PRONOUNS, ["o", "es", "e", "imos", "en"]),
+        new TenseConjugations(ALL_PRONOUNS, ["í", "iste", "ió", "imos", "ieron"]),
+    ]
+);
+
+function getConjugation(verb, tense, pronoun) {
+    let root = verb.slice(0, -2);
+
+    if (verb.endsWith("ar")) {
+        return root + REGULAR_CONJUGATIONS_AR.tenses[tense].conjugations[pronoun];
+    } else if (verb.endsWith("er")) {
+        return root + REGULAR_CONJUGATIONS_ER.tenses[tense].conjugations[pronoun];
+    } else if (verb.endsWith("ir")) {
+        return root + REGULAR_CONJUGATIONS_IR.tenses[tense].conjugations[pronoun];
+    }
+
+    console.log("Couldn't match verb ending");
+    return "ERROR";
+}
 
 function checkAnswer() {
-    if (QUESTION_INPUT.value.toLowerCase() === "estoy") {
+    if (QUESTION_INPUT.value.toLowerCase() === getConjugation("comer", Tense.PRETERITE, Pronoun.EL)) {
         console.log("Correct");
     }
     else {
