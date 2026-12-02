@@ -1,3 +1,4 @@
+const QUESTION_LABEL = document.getElementById("question-label");
 const QUESTION_INPUT = document.getElementById("question-input");
 
 const Pronoun = {
@@ -8,12 +9,27 @@ const Pronoun = {
     ELLOS: 4,
 };
 
+const PRONOUN_NAMES = [
+    ["Yo"],
+    ["Tú"],
+    ["Él", "Ella", "Usted"],
+    ["Nosotros"],
+    ["Ellos", "Ellas", "Ustedes"],
+]
+
 const ALL_PRONOUNS = [Pronoun.YO, Pronoun.TU, Pronoun.EL, Pronoun.NOSOTROS, Pronoun.ELLOS];
 
 const Tense = {
     PRESENT: 0,
     PRETERITE: 1,
 };
+
+const TENSE_NAMES = [
+    "Present",
+    "Preterite"
+]
+
+const ALL_TENSES = [Tense.PRESENT, Tense.PRETERITE];
 
 class TenseConjugations {
     constructor(pronouns, conjugations) {
@@ -67,6 +83,26 @@ const REGULAR_CONJUGATIONS_IR = new ConjugationSet(
     ]
 );
 
+let currentVerb;
+let currentTense;
+let currentPronoun;
+
+function pickRandom(list) {
+    return list[Math.floor(Math.random() * list.length)];
+}
+
+function newQuestion() {
+    currentVerb = pickRandom(VERBS);
+    currentTense = pickRandom(ALL_TENSES);
+    currentPronoun = pickRandom(ALL_PRONOUNS);
+
+    QUESTION_LABEL.innerText = `Conjugate ${currentVerb} in ${TENSE_NAMES[currentTense]} tense for ${pickRandom(PRONOUN_NAMES[currentPronoun])}`;
+
+    QUESTION_INPUT.value = "";
+}
+
+newQuestion();
+
 function getConjugation(verb, tense, pronoun) {
     let root = verb.slice(0, -2);
 
@@ -83,8 +119,9 @@ function getConjugation(verb, tense, pronoun) {
 }
 
 function checkAnswer() {
-    if (QUESTION_INPUT.value.toLowerCase() === getConjugation("comer", Tense.PRETERITE, Pronoun.EL)) {
+    if (QUESTION_INPUT.value.toLowerCase() === getConjugation(currentVerb, currentTense, currentPronoun)) {
         console.log("Correct");
+        newQuestion();
     }
     else {
         console.log("Incorrect");
