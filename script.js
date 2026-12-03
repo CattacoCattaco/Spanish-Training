@@ -22,7 +22,7 @@ const PRONOUN_NAMES = [
     ["Ellos", "Ellas", "Ustedes"],
 ]
 
-const ALL_PRONOUNS = [Pronoun.YO, Pronoun.TU, Pronoun.EL, Pronoun.NOSOTROS, Pronoun.ELLOS];
+const ALL_PRONOUNS = [Pronoun.YO]//, Pronoun.TU, Pronoun.EL, Pronoun.NOSOTROS, Pronoun.ELLOS];
 
 const Tense = {
     PRESENT: 0,
@@ -64,7 +64,7 @@ class ConjugationSet {
     }
 }
 
-const VERBS = ["hablar", "comer", "salir", "venir", "ser", "ir", "estar"];
+const VERBS = ["almorzar", "pagar", "tocar", "tener", "decir", "hablar", "comer", "salir", "venir", "ser", "ir", "estar"];
 
 const REGULAR_CONJUGATIONS_AR = new ConjugationSet(
     ALL_TENSES,
@@ -88,7 +88,7 @@ const REGULAR_CONJUGATIONS_IR = new ConjugationSet(
     ]
 );
 
-// Irregular verbs without root changes
+// Irregular verbs without root changes (Boots don't count)
 const IRREGULAR_CONJUGATIONS = {
     "salir": new ConjugationSet(
         [Tense.PRESENT],
@@ -111,7 +111,7 @@ const IRREGULAR_CONJUGATIONS = {
     ),
 }
 
-// Irregular verbs with root changes
+// Irregular verbs with root changes (Boots don't count)
 const VERY_IRREGULAR_CONJUGATIONS = {
     "ser": new ConjugationSet(
         ALL_TENSES,
@@ -127,6 +127,41 @@ const VERY_IRREGULAR_CONJUGATIONS = {
             new TenseConjugations(ALL_PRONOUNS, ["fui", "fuiste", "fue", "fuimos", "fueron"]),
         ]
     ),
+    "tener": new ConjugationSet(
+        ALL_TENSES,
+        [
+            new TenseConjugations([Pronoun.YO], ["tengo"]),
+            new TenseConjugations(ALL_PRONOUNS, ["tuve", "tuviste", "tuvo", "tuvimos", "tuvieron"]),
+        ]
+    ),
+    "decir": new ConjugationSet(
+        ALL_TENSES,
+        [
+            new TenseConjugations([Pronoun.YO], ["digo"]),
+            new TenseConjugations(ALL_PRONOUNS, ["dije", "dijiste", "dijo", "dijimos", "dijeron"]),
+        ]
+    ),
+}
+
+const BOOT_E_I = {
+    from: "e",
+    to: "i"
+}
+
+const BOOT_E_IE = {
+    from: "e",
+    to: "ie"
+}
+
+const BOOT_O_UE = {
+    from: "o",
+    to: "ue"
+}
+
+const BOOTS = {
+    "tener": BOOT_E_IE,
+    "decir": BOOT_E_I,
+    "almorzar": BOOT_O_UE,
 }
 
 let currentVerb;
@@ -171,11 +206,31 @@ function getConjugation(verb, tense, pronoun) {
 
     let root = verb.slice(0, -2);
 
+    if (verb in BOOTS) {
+        let boot = BOOTS[verb];
+
+        if (tense == Tense.PRESENT) {
+            if (pronoun != Pronoun.NOSOTROS) {
+                let subPos = root.lastIndexOf(boot.from);
+                root = root.slice(0, subPos) + boot.to + root.slice(subPos + 1);
+            }
+        }
+    }
+
     if (hasSpecialConjugation(IRREGULAR_CONJUGATIONS, verb, tense, pronoun)) {
         return root + IRREGULAR_CONJUGATIONS[verb].tenses[tense].conjugations[pronoun];
     }
 
     if (verb.endsWith("ar")) {
+        if (tense == Tense.PRETERITE && pronoun == Pronoun.YO) {
+            if(root.endsWith("c")) {
+                root = root.slice(0, -1) + "qu";
+            } else if (root.endsWith("g")) {
+                root += "u";
+            } else if (root.endsWith("z")) {
+                root = root.slice(0, -1) + "c";
+            }
+        }
         return root + REGULAR_CONJUGATIONS_AR.tenses[tense].conjugations[pronoun];
     } else if (verb.endsWith("er")) {
         return root + REGULAR_CONJUGATIONS_ER.tenses[tense].conjugations[pronoun];
