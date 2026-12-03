@@ -2,3 +2,35 @@ html {
   height: 100%;
   width: 100%;
 }
+
+.panel {
+  position: absolute;
+
+  left: calc(50vw - var(--width) / 2);
+  top: calc(50vh - var(--height) / 2);
+  width: var(--width);
+  height: var(--height);
+
+  align-content: center;
+  align-items: center;
+  justify-content: center;
+
+  display: flex;
+  flex-direction: column;
+
+  border: 2px solid black;
+  border-radius: 20px;
+}
+
+form {
+  align-content: center;
+  align-items: center;
+  justify-content: center;
+
+  display: flex;
+  flex-direction: column;
+}
+
+div[visible="false"] {
+  display: none;
+}

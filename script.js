@@ -1,5 +1,10 @@
+const QUESTION_PANEL = document.getElementById("question-panel");
 const QUESTION_LABEL = document.getElementById("question-label");
 const QUESTION_INPUT = document.getElementById("question-input");
+
+const INCORRECT_POPUP = document.getElementById("incorrect-popup");
+const INCORRECT_LABEL = document.getElementById("incorrect-label");
+const CLOSE_INCORRECT_POPUP = document.getElementById("close-incorrect-popup");
 
 const Pronoun = {
     YO: 0,
@@ -99,6 +104,9 @@ function newQuestion() {
     QUESTION_LABEL.innerText = `Conjugate ${currentVerb} in ${TENSE_NAMES[currentTense]} tense for ${pickRandom(PRONOUN_NAMES[currentPronoun])}`;
 
     QUESTION_INPUT.value = "";
+    
+    QUESTION_PANEL.setAttribute("visible", "true");
+    INCORRECT_POPUP.setAttribute("visible", "false");
 }
 
 newQuestion();
@@ -119,12 +127,17 @@ function getConjugation(verb, tense, pronoun) {
 }
 
 function checkAnswer() {
-    if (QUESTION_INPUT.value.toLowerCase() === getConjugation(currentVerb, currentTense, currentPronoun)) {
+    let correctConjugation = getConjugation(currentVerb, currentTense, currentPronoun);
+
+    if (QUESTION_INPUT.value.toLowerCase() === correctConjugation) {
         console.log("Correct");
         newQuestion();
     }
     else {
         console.log("Incorrect");
+        QUESTION_PANEL.setAttribute("visible", "false");
+        INCORRECT_POPUP.setAttribute("visible", "true");
+        INCORRECT_LABEL.innerText = `Incorrect. The correct conjugation was ${correctConjugation}.`;
     }
 
     // Don't do what the submit button wants. It's wrong!!!!!
