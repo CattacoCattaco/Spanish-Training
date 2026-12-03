@@ -22,7 +22,7 @@ const PRONOUN_NAMES = [
     ["Ellos", "Ellas", "Ustedes"],
 ]
 
-const ALL_PRONOUNS = [Pronoun.YO]//, Pronoun.TU, Pronoun.EL, Pronoun.NOSOTROS, Pronoun.ELLOS];
+const ALL_PRONOUNS = [Pronoun.YO, Pronoun.TU, Pronoun.EL, Pronoun.NOSOTROS, Pronoun.ELLOS];
 
 const Tense = {
     PRESENT: 0,
@@ -64,7 +64,7 @@ class ConjugationSet {
     }
 }
 
-const VERBS = ["almorzar", "pagar", "tocar", "tener", "decir", "hablar", "comer", "salir", "venir", "ser", "ir", "estar"];
+const VERBS = ["almorzar", "pagar", "tocar", "tener", "decir", "hablar", "comer", "salir", "venir", "ser", "ir", "estar", "dormir", "servir", "pedir"];
 
 const REGULAR_CONJUGATIONS_AR = new ConjugationSet(
     ALL_TENSES,
@@ -162,6 +162,9 @@ const BOOTS = {
     "tener": BOOT_E_IE,
     "decir": BOOT_E_I,
     "almorzar": BOOT_O_UE,
+    "servir": BOOT_E_I,
+    "pedir": BOOT_E_I,
+    "dormir": BOOT_O_UE,
 }
 
 let currentVerb;
@@ -213,6 +216,11 @@ function getConjugation(verb, tense, pronoun) {
             if (pronoun != Pronoun.NOSOTROS) {
                 let subPos = root.lastIndexOf(boot.from);
                 root = root.slice(0, subPos) + boot.to + root.slice(subPos + 1);
+            }
+        } else if (tense == Tense.PRETERITE && verb.endsWith("ir")) {
+            if (pronoun == Pronoun.EL || pronoun == Pronoun.ELLOS) {
+                let subPos = root.lastIndexOf(boot.from);
+                root = root.slice(0, subPos) + boot.to.slice(0, 1) + root.slice(subPos + 1);
             }
         }
     }
