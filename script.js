@@ -64,7 +64,7 @@ class ConjugationSet {
     }
 }
 
-const VERBS = ["hablar", "comer", "salir", "venir"];
+const VERBS = ["hablar", "comer", "salir", "venir", "ser", "ir", "estar"];
 
 const REGULAR_CONJUGATIONS_AR = new ConjugationSet(
     ALL_TENSES,
@@ -88,6 +88,7 @@ const REGULAR_CONJUGATIONS_IR = new ConjugationSet(
     ]
 );
 
+// Irregular verbs without root changes
 const IRREGULAR_CONJUGATIONS = {
     "salir": new ConjugationSet(
         [Tense.PRESENT],
@@ -99,6 +100,31 @@ const IRREGULAR_CONJUGATIONS = {
         [Tense.PRESENT],
         [
             new TenseConjugations([Pronoun.YO], ["go"]),
+        ]
+    ),
+    "estar": new ConjugationSet(
+        [Tense.PRESENT, Tense.PRETERITE],
+        [
+            new TenseConjugations([Pronoun.YO, Pronoun.TU, Pronoun.EL, Pronoun.ELLOS], ["oy", "ás", "á", "án"]),
+            new TenseConjugations(ALL_PRONOUNS, ["uve", "uviste", "uvo", "uvimos", "uvieron"]),
+        ]
+    ),
+}
+
+// Irregular verbs with root changes
+const VERY_IRREGULAR_CONJUGATIONS = {
+    "ser": new ConjugationSet(
+        ALL_TENSES,
+        [
+            new TenseConjugations(ALL_PRONOUNS, ["soy", "eres", "es", "somos", "son"]),
+            new TenseConjugations(ALL_PRONOUNS, ["fui", "fuiste", "fue", "fuimos", "fueron"]),
+        ]
+    ),
+    "ir": new ConjugationSet(
+        ALL_TENSES,
+        [
+            new TenseConjugations(ALL_PRONOUNS, ["voy", "vas", "va", "vamos", "van"]),
+            new TenseConjugations(ALL_PRONOUNS, ["fui", "fuiste", "fue", "fuimos", "fueron"]),
         ]
     ),
 }
@@ -126,12 +152,26 @@ function newQuestion() {
     INCORRECT_POPUP.setAttribute("visible", "false");
 }
 
+function hasSpecialConjugation(specialList, verb, tense, pronoun) {
+    if (!(verb in specialList)) {
+        return false;
+    }
+    
+    if (!(tense in specialList[verb].tenses)) {
+        return false;
+    }
+
+    return pronoun in specialList[verb].tenses[tense].conjugations
+}
+
 function getConjugation(verb, tense, pronoun) {
+    if (hasSpecialConjugation(VERY_IRREGULAR_CONJUGATIONS, verb, tense, pronoun)) {
+        return VERY_IRREGULAR_CONJUGATIONS[verb].tenses[tense].conjugations[pronoun];
+    }
+
     let root = verb.slice(0, -2);
 
-    if (verb in IRREGULAR_CONJUGATIONS
-            && tense in IRREGULAR_CONJUGATIONS[verb].tenses
-            && pronoun in IRREGULAR_CONJUGATIONS[verb].tenses[tense].conjugations) {
+    if (hasSpecialConjugation(IRREGULAR_CONJUGATIONS, verb, tense, pronoun)) {
         return root + IRREGULAR_CONJUGATIONS[verb].tenses[tense].conjugations[pronoun];
     }
 
