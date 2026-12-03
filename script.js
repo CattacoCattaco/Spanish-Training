@@ -64,33 +64,50 @@ class ConjugationSet {
     }
 }
 
-const VERBS = ["hablar", "comer", "salir"];
+const VERBS = ["hablar", "comer", "salir", "venir"];
 
 const REGULAR_CONJUGATIONS_AR = new ConjugationSet(
-    [ Tense.PRESENT, Tense.PRETERITE ],
+    ALL_TENSES,
     [
         new TenseConjugations(ALL_PRONOUNS, ["o", "as", "a", "amos", "an"]),
         new TenseConjugations(ALL_PRONOUNS, ["é", "aste", "ó", "amos", "aron"]),
     ]
 );
 const REGULAR_CONJUGATIONS_ER = new ConjugationSet(
-    [ Tense.PRESENT, Tense.PRETERITE ],
+    ALL_TENSES,
     [
         new TenseConjugations(ALL_PRONOUNS, ["o", "es", "e", "emos", "en"]),
         new TenseConjugations(ALL_PRONOUNS, ["í", "iste", "ió", "imos", "ieron"]),
     ]
 );
 const REGULAR_CONJUGATIONS_IR = new ConjugationSet(
-    [ Tense.PRESENT, Tense.PRETERITE ],
+    ALL_TENSES,
     [
         new TenseConjugations(ALL_PRONOUNS, ["o", "es", "e", "imos", "en"]),
         new TenseConjugations(ALL_PRONOUNS, ["í", "iste", "ió", "imos", "ieron"]),
     ]
 );
 
+const IRREGULAR_CONJUGATIONS = {
+    "salir": new ConjugationSet(
+        [Tense.PRESENT],
+        [
+            new TenseConjugations([Pronoun.YO], ["go"]),
+        ]
+    ),
+    "venir": new ConjugationSet(
+        [Tense.PRESENT],
+        [
+            new TenseConjugations([Pronoun.YO], ["go"]),
+        ]
+    ),
+}
+
 let currentVerb;
 let currentTense;
 let currentPronoun;
+
+window.onload = start;
 
 function pickRandom(list) {
     return list[Math.floor(Math.random() * list.length)];
@@ -109,10 +126,14 @@ function newQuestion() {
     INCORRECT_POPUP.setAttribute("visible", "false");
 }
 
-newQuestion();
-
 function getConjugation(verb, tense, pronoun) {
     let root = verb.slice(0, -2);
+
+    if (verb in IRREGULAR_CONJUGATIONS
+            && tense in IRREGULAR_CONJUGATIONS[verb].tenses
+            && pronoun in IRREGULAR_CONJUGATIONS[verb].tenses[tense].conjugations) {
+        return root + IRREGULAR_CONJUGATIONS[verb].tenses[tense].conjugations[pronoun];
+    }
 
     if (verb.endsWith("ar")) {
         return root + REGULAR_CONJUGATIONS_AR.tenses[tense].conjugations[pronoun];
@@ -142,4 +163,8 @@ function checkAnswer() {
 
     // Don't do what the submit button wants. It's wrong!!!!!
     return false;
+}
+
+function start() {
+    newQuestion();
 }
