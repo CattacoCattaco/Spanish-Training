@@ -64,7 +64,7 @@ class ConjugationSet {
     }
 }
 
-const VERBS = ["almorzar", "pagar", "tocar", "tener", "decir", "hablar", "comer", "salir", "venir", "ser", "ir", "estar", "dormir", "servir", "pedir"];
+const VERBS = ["leer", "caer", "almorzar", "pagar", "tocar", "tener", "decir", "hablar", "comer", "salir", "venir", "ser", "ir", "estar", "dormir", "servir", "pedir"];
 
 const REGULAR_CONJUGATIONS_AR = new ConjugationSet(
     ALL_TENSES,
@@ -100,6 +100,12 @@ const IRREGULAR_CONJUGATIONS = {
         [Tense.PRESENT],
         [
             new TenseConjugations([Pronoun.YO], ["go"]),
+        ]
+    ),
+    "caer": new ConjugationSet(
+        [Tense.PRESENT],
+        [
+            new TenseConjugations([Pronoun.YO], ["igo"]),
         ]
     ),
     "estar": new ConjugationSet(
@@ -177,6 +183,11 @@ function pickRandom(list) {
     return list[Math.floor(Math.random() * list.length)];
 }
 
+function endsWithVowel(text) {
+    return (text.endsWith("a") || text.endsWith("e") || text.endsWith("i")
+            || text.endsWith("o") || text.endsWith("u"));
+}
+
 function newQuestion() {
     currentVerb = pickRandom(VERBS);
     currentTense = pickRandom(ALL_TENSES);
@@ -241,8 +252,28 @@ function getConjugation(verb, tense, pronoun) {
         }
         return root + REGULAR_CONJUGATIONS_AR.tenses[tense].conjugations[pronoun];
     } else if (verb.endsWith("er")) {
+        if (tense == Tense.PRETERITE && endsWithVowel(root)) {
+            if (pronoun == Pronoun.TU) {
+                return root + "íste";
+            } else if (pronoun == Pronoun.EL) {
+                return root + "yó";
+            } else if (pronoun == Pronoun.NOSOTROS) {
+                return root + "ímos";
+            } else if (pronoun == Pronoun.ELLOS) {
+                return root + "yeron";
+            }
+        }
+
         return root + REGULAR_CONJUGATIONS_ER.tenses[tense].conjugations[pronoun];
     } else if (verb.endsWith("ir")) {
+        if (tense == Tense.PRETERITE && endsWithVowel(root)) {
+            if (pronoun == Pronoun.EL) {
+                return root + "yó";
+            } else if (pronoun == Pronoun.ELLOS) {
+                return root + "yeron";
+            }
+        }
+        
         return root + REGULAR_CONJUGATIONS_IR.tenses[tense].conjugations[pronoun];
     }
 
