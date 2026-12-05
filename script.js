@@ -40,7 +40,7 @@ class TenseConjugations {
     constructor(pronouns, conjugations) {
         this.conjugations = {};
 
-        for(let i = 0; i < pronouns.length; i++) {
+        for (let i = 0; i < pronouns.length; i++) {
             this.addConjugation(pronouns[i], conjugations[i]);
         }
     }
@@ -54,7 +54,7 @@ class ConjugationSet {
     constructor(tenses, tenseConjugations) {
         this.tenses = {};
 
-        for(let i = 0; i < tenses.length; i++) {
+        for (let i = 0; i < tenses.length; i++) {
             this.addTense(tenses[i], tenseConjugations[i]);
         }
     }
@@ -64,7 +64,13 @@ class ConjugationSet {
     }
 }
 
-const VERBS = ["leer", "caer", "almorzar", "pagar", "tocar", "tener", "decir", "hablar", "comer", "salir", "venir", "ser", "ir", "estar", "dormir", "servir", "pedir"];
+const VERBS = [
+    // Other
+    "leer", "almorzar", "pagar", "tocar", "hablar", "comer", "estar", "ser", "ir",
+    "dormir", "servir", "pedir",
+    // Yo-go
+    "decir", "tener", "caer", "venir", "salir",
+];
 
 const REGULAR_CONJUGATIONS_AR = new ConjugationSet(
     ALL_TENSES,
@@ -152,17 +158,17 @@ const VERY_IRREGULAR_CONJUGATIONS = {
 const BOOT_E_I = {
     from: "e",
     to: "i"
-}
+};
 
 const BOOT_E_IE = {
     from: "e",
     to: "ie"
-}
+};
 
 const BOOT_O_UE = {
     from: "o",
     to: "ue"
-}
+};
 
 const BOOTS = {
     "tener": BOOT_E_IE,
@@ -171,7 +177,13 @@ const BOOTS = {
     "servir": BOOT_E_I,
     "pedir": BOOT_E_I,
     "dormir": BOOT_O_UE,
-}
+};
+
+const PRESENT_YO_IRREGULARS = [
+    "salir", "venir", "caer", "tener", "decir",
+];
+
+const VERB_CATEGORIES = generateVerbCategories();
 
 let currentVerb;
 let currentTense;
@@ -183,17 +195,124 @@ function pickRandom(list) {
     return list[Math.floor(Math.random() * list.length)];
 }
 
+function removeAt(list, index) {
+    for (let i = index; i < list.length; i++) {
+        list[i] = list[i + 1];
+    }
+
+    list.pop();
+}
+
+function remove(list, item) {
+    for (let i = list.length - 1; i >= 0; i--) {
+        if (list[i] == item) {
+            removeAt(list, i);
+            return;
+        }
+    }
+}
+
 function endsWithVowel(text) {
     return (text.endsWith("a") || text.endsWith("e") || text.endsWith("i")
             || text.endsWith("o") || text.endsWith("u"));
 }
 
+function generateVerbCategories() {
+    let categories = []
+
+    for (let i = 0; i < ALL_TENSES.length; i++) {
+        categories.push({});
+
+        let uncategorizaedVerbs = [...VERBS];
+
+        if (i === Tense.PRESENT) {
+            categories[i]["yo irregulars"] = PRESENT_YO_IRREGULARS;
+
+            for (let j = 0; j < PRESENT_YO_IRREGULARS.length; j++) {
+                remove(uncategorizaedVerbs, PRESENT_YO_IRREGULARS[j]);
+            }
+        }
+
+        categories[i]["boots"] = [];
+        categories[i]["irregulars"] = [];
+        categories[i]["regulars"] = [];
+
+        console.log(categories);
+
+        if (i === Tense.PRETERITE) {
+            categories[i]["yo irregulars"] = [];
+        }
+
+        while (uncategorizaedVerbs.length > 0) {
+            let verb = uncategorizaedVerbs.pop();
+            console.log(uncategorizaedVerbs.length);
+
+            if (verb in IRREGULAR_CONJUGATIONS
+                    || verb in VERY_IRREGULAR_CONJUGATIONS) {
+                categories[i]["irregulars"].push(verb);
+            } else if (verb in BOOTS) {
+                categories[i]["boots"].push(verb);
+            } else {
+                if (i === Tense.PRETERITE) {
+                    if (verb.endsWith("car") || verb.endsWith("gar")
+                            || verb.endsWith("zar")) {
+                        categories[i]["yo irregulars"].push(verb);
+                        continue;
+                    }
+                }
+
+                categories[i]["regulars"].push(verb);
+            }
+        }
+    }
+
+    console.log(categories);
+
+    return categories;
+}
+
+// Get the weight of each category out of a hundred
+function getVerbCategoryWeights(tense) {
+    switch (tense) {
+        case Tense.PRETERITE:
+        case Tense.PRESENT:
+            return {
+                "yo irregulars": 5,
+                "boots": 20,
+                "irregulars": 30,
+                "regulars": 45,
+            };
+    }
+}
+
 function newQuestion() {
-    currentVerb = pickRandom(VERBS);
     currentTense = pickRandom(ALL_TENSES);
     currentPronoun = pickRandom(ALL_PRONOUNS);
 
-    QUESTION_LABEL.innerText = `Conjugate ${currentVerb} in ${TENSE_NAMES[currentTense]} tense for ${pickRandom(PRONOUN_NAMES[currentPronoun])}`;
+    let categoryWeights = getVerbCategoryWeights(currentTense);
+    let index = Math.ceil(Math.random() * 100);
+
+    let verbCategory;
+
+    for (category in categoryWeights) {
+        index -= categoryWeights[category];
+
+        if (index <= 0) {
+            verbCategory = category;
+        }
+    }
+
+    if (verbCategory === "yo irregulars") {
+        if (Math.random() < 0.4) {
+            currentPronoun = Pronoun.YO;
+        }
+    }
+
+    currentVerb = pickRandom(VERB_CATEGORIES[currentTense][verbCategory]);
+
+    QUESTION_LABEL.innerText = `Conjugate ${currentVerb.toLowerCase()} in `
+            + `${TENSE_NAMES[currentTense].toLowerCase()} tense for `
+            + `${pickRandom(PRONOUN_NAMES[currentPronoun]).toLowerCase()}`;
 
     QUESTION_INPUT.value = "";
     
@@ -201,16 +320,20 @@ function newQuestion() {
     INCORRECT_POPUP.setAttribute("visible", "false");
 }
 
-function hasSpecialConjugation(specialList, verb, tense, pronoun) {
+function hasSpecialConjugation(specialList, verb, tense) {
     if (!(verb in specialList)) {
         return false;
     }
     
-    if (!(tense in specialList[verb].tenses)) {
+    return tense in specialList[verb].tenses;
+}
+
+function hasSpecialConjugation(specialList, verb, tense, pronoun) {
+    if (!hasSpecialConjugation(specialList, verb, tense)) {
         return false;
     }
 
-    return pronoun in specialList[verb].tenses[tense].conjugations
+    return pronoun in specialList[verb].tenses[tense].conjugations;
 }
 
 function getConjugation(verb, tense, pronoun) {
