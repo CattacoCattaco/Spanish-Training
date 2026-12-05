@@ -22,6 +22,18 @@ const PRONOUN_NAMES = [
     ["Ellos", "Ellas", "Ustedes"],
 ]
 
+const PRONOUN_OF_NAME = {
+    "Yo": Pronoun.YO,
+    "Tú": Pronoun.TU,
+    "Él": Pronoun.EL,
+    "Ella": Pronoun.EL,
+    "Usted": Pronoun.EL,
+    "Nosotros": Pronoun.NOSOTROS,
+    "Ellos": Pronoun.ELLOS,
+    "Ellas": Pronoun.ELLOS,
+    "Ustedes": Pronoun.ELLOS,
+}
+
 const ALL_PRONOUNS = [Pronoun.YO, Pronoun.TU, Pronoun.EL, Pronoun.NOSOTROS, Pronoun.ELLOS];
 
 const Tense = {
@@ -183,6 +195,58 @@ const PRESENT_YO_IRREGULARS = [
     "salir", "venir", "caer", "tener", "decir",
 ];
 
+// Weights of each tense (total = bag size)
+// Prime bag sizes are preferable to minimize overlap of different bags being
+// restocked (Be like cicadas)
+// Current size: 23
+const TENSE_WEIGHTS = {
+    [Tense.PRESENT]: 5,
+    [Tense.PRETERITE]: 18,
+}
+
+// Weights of each pronoun (total = bag size)
+// Prime bag sizes are preferable to minimize overlap of different bags being
+// restocked (Be like cicadas)
+// Current size: 29
+const PRONOUN_WEIGHTS = {
+    "Yo": 5,
+    "Tú": 6,
+    "Él": 2,
+    "Ella": 2,
+    "Usted": 2,
+    "Nosotros": 6,
+    "Ellos": 2,
+    "Ellas": 2,
+    "Ustedes": 2,
+}
+
+// Weights of each category for each tense (total = bag size)
+// Prime bag sizes are preferable to minimize overlap of different bags being
+// restocked (Be like cicadas)
+// Bag sizes accross tenses can be same though, since by definition you would
+// never need to refill them at the same time anyway
+const VERB_CATEGORY_WEIGHTS = {
+    [Tense.PRESENT]: {
+        "yo irregulars": 4,
+        "boots": 11,
+        "irregulars": 17,
+        "regulars": 29,
+    },
+    [Tense.PRETERITE]: {
+        "yo irregulars": 4,
+        "boots": 11,
+        "irregulars": 17,
+        "regulars": 29,
+    },
+};
+
+let tenseBag = [];
+let pronounBag = [];
+let verbCategoryBags = [];
+let verbBags = [];
+
+// Verbs categorized by regularity for each tense
+// Also functions as weights (all weights are 1)
 const VERB_CATEGORIES = generateVerbCategories();
 
 let currentVerb;
@@ -212,9 +276,38 @@ function remove(list, item) {
     }
 }
 
+function shuffle(list) {
+    for(let i = 0; i < list.length - 1; i++) {
+        let j = Math.floor(Math.random() * (list.length - i)) + i;
+
+        let temp = list[j];
+
+        list[j] = list[i];
+        list[i] = temp;
+    }
+}
+
 function endsWithVowel(text) {
     return (text.endsWith("a") || text.endsWith("e") || text.endsWith("i")
             || text.endsWith("o") || text.endsWith("u"));
+}
+
+function restockBag(bag, weights) {
+    for(item in weights) {
+        for(let i = 0; i < weights[item]; i++) {
+            bag.push(item);
+        }
+    }
+
+    shuffle(bag);
+}
+
+function pickFromBag(bag, weights) {
+    if(bag.length === 0) {
+        restockBag(bag, weights);
+    }
+
+    return bag.pop();
 }
 
 function generateVerbCategories() {
@@ -223,84 +316,74 @@ function generateVerbCategories() {
     for (let i = 0; i < ALL_TENSES.length; i++) {
         categories.push({});
 
+        verbCategoryBags.push([]);
+        verbBags.push({});
+
         let uncategorizaedVerbs = [...VERBS];
 
         if (i === Tense.PRESENT) {
-            categories[i]["yo irregulars"] = PRESENT_YO_IRREGULARS;
+            categories[i]["yo irregulars"] = {};
+            verbBags[i]["yo irregulars"] = [];
 
             for (let j = 0; j < PRESENT_YO_IRREGULARS.length; j++) {
-                remove(uncategorizaedVerbs, PRESENT_YO_IRREGULARS[j]);
+                let verb = PRESENT_YO_IRREGULARS[j];
+                remove(uncategorizaedVerbs, verb);
+                categories[i]["yo irregulars"][verb] = 1;
             }
         }
 
-        categories[i]["boots"] = [];
-        categories[i]["irregulars"] = [];
-        categories[i]["regulars"] = [];
+        categories[i]["boots"] = {};
+        categories[i]["irregulars"] = {};
+        categories[i]["regulars"] = {};
 
-        console.log(categories);
+        verbBags[i]["boots"] = [];
+        verbBags[i]["irregulars"] = [];
+        verbBags[i]["regulars"] = [];
 
         if (i === Tense.PRETERITE) {
-            categories[i]["yo irregulars"] = [];
+            categories[i]["yo irregulars"] = {};
+            verbBags[i]["yo irregulars"] = [];
         }
 
         while (uncategorizaedVerbs.length > 0) {
             let verb = uncategorizaedVerbs.pop();
-            console.log(uncategorizaedVerbs.length);
+            
+            let isIrregular = hasSpecialConjugationAnyPronoun(
+                    IRREGULAR_CONJUGATIONS, verb, i);
+            let isVeryIrregular = hasSpecialConjugationAnyPronoun(
+                    VERY_IRREGULAR_CONJUGATIONS, verb, i);
 
-            if (verb in IRREGULAR_CONJUGATIONS
-                    || verb in VERY_IRREGULAR_CONJUGATIONS) {
-                categories[i]["irregulars"].push(verb);
+            if (isIrregular || isVeryIrregular) {
+                categories[i]["irregulars"][verb] = 1;
             } else if (verb in BOOTS) {
-                categories[i]["boots"].push(verb);
+                categories[i]["boots"][verb] = 1;
             } else {
                 if (i === Tense.PRETERITE) {
                     if (verb.endsWith("car") || verb.endsWith("gar")
                             || verb.endsWith("zar")) {
-                        categories[i]["yo irregulars"].push(verb);
+                        categories[i]["yo irregulars"][verb] = 1;
                         continue;
                     }
                 }
 
-                categories[i]["regulars"].push(verb);
+                categories[i]["regulars"][verb] = 1;
             }
         }
     }
 
-    console.log(categories);
-
     return categories;
 }
 
-// Get the weight of each category out of a hundred
-function getVerbCategoryWeights(tense) {
-    switch (tense) {
-        case Tense.PRETERITE:
-        case Tense.PRESENT:
-            return {
-                "yo irregulars": 5,
-                "boots": 20,
-                "irregulars": 30,
-                "regulars": 45,
-            };
-    }
-}
-
 function newQuestion() {
-    currentTense = pickRandom(ALL_TENSES);
-    currentPronoun = pickRandom(ALL_PRONOUNS);
+    let pronounName = pickFromBag(pronounBag, PRONOUN_WEIGHTS);
+    currentPronoun = PRONOUN_OF_NAME[pronounName];
 
-    let categoryWeights = getVerbCategoryWeights(currentTense);
-    let index = Math.ceil(Math.random() * 100);
+    currentTense = parseInt(pickFromBag(tenseBag, TENSE_WEIGHTS));
 
-    let verbCategory;
+    let categoryWeights = VERB_CATEGORY_WEIGHTS[currentTense];
+    let categoryBag = verbCategoryBags[currentTense];
 
-    for (category in categoryWeights) {
-        index -= categoryWeights[category];
-
-        if (index <= 0) {
-            verbCategory = category;
-        }
-    }
+    let verbCategory = pickFromBag(categoryBag, categoryWeights);
 
     if (verbCategory === "yo irregulars") {
         if (Math.random() < 0.4) {
@@ -308,11 +391,17 @@ function newQuestion() {
         }
     }
 
-    currentVerb = pickRandom(VERB_CATEGORIES[currentTense][verbCategory]);
+    let verbBag = verbBags[currentTense][verbCategory];
+    let verbWeights = VERB_CATEGORIES[currentTense][verbCategory];
+
+    console.log(verbBag);
+    console.log(verbWeights);
+
+    currentVerb = pickFromBag(verbBag, verbWeights);
 
     QUESTION_LABEL.innerText = `Conjugate ${currentVerb.toLowerCase()} in `
             + `${TENSE_NAMES[currentTense].toLowerCase()} tense for `
-            + `${pickRandom(PRONOUN_NAMES[currentPronoun]).toLowerCase()}`;
+            + `${pronounName.toLowerCase()}`;
 
     QUESTION_INPUT.value = "";
     
@@ -320,7 +409,7 @@ function newQuestion() {
     INCORRECT_POPUP.setAttribute("visible", "false");
 }
 
-function hasSpecialConjugation(specialList, verb, tense) {
+function hasSpecialConjugationAnyPronoun(specialList, verb, tense) {
     if (!(verb in specialList)) {
         return false;
     }
@@ -329,7 +418,7 @@ function hasSpecialConjugation(specialList, verb, tense) {
 }
 
 function hasSpecialConjugation(specialList, verb, tense, pronoun) {
-    if (!hasSpecialConjugation(specialList, verb, tense)) {
+    if (!hasSpecialConjugationAnyPronoun(specialList, verb, tense)) {
         return false;
     }
 
@@ -354,7 +443,8 @@ function getConjugation(verb, tense, pronoun) {
         } else if (tense == Tense.PRETERITE && verb.endsWith("ir")) {
             if (pronoun == Pronoun.EL || pronoun == Pronoun.ELLOS) {
                 let subPos = root.lastIndexOf(boot.from);
-                root = root.slice(0, subPos) + boot.to.slice(0, 1) + root.slice(subPos + 1);
+                root = root.slice(0, subPos) + boot.to.slice(0, 1)
+                        + root.slice(subPos + 1);
             }
         }
     }
@@ -408,11 +498,9 @@ function checkAnswer() {
     let correctConjugation = getConjugation(currentVerb, currentTense, currentPronoun);
 
     if (QUESTION_INPUT.value.toLowerCase() === correctConjugation) {
-        console.log("Correct");
         newQuestion();
     }
     else {
-        console.log("Incorrect");
         QUESTION_PANEL.setAttribute("visible", "false");
         INCORRECT_POPUP.setAttribute("visible", "true");
         INCORRECT_LABEL.innerText = `Incorrect. The correct conjugation was ${correctConjugation}.`;
