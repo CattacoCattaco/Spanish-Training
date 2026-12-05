@@ -34,7 +34,13 @@ const PRONOUN_OF_NAME = {
     "Ustedes": Pronoun.ELLOS,
 }
 
-const ALL_PRONOUNS = [Pronoun.YO, Pronoun.TU, Pronoun.EL, Pronoun.NOSOTROS, Pronoun.ELLOS];
+const ALL_PRONOUNS = [
+    Pronoun.YO,
+    Pronoun.TU,
+    Pronoun.EL,
+    Pronoun.NOSOTROS,
+    Pronoun.ELLOS,
+];
 
 const Tense = {
     PRESENT: 0,
@@ -43,128 +49,163 @@ const Tense = {
 
 const TENSE_NAMES = [
     "Present",
-    "Preterite"
+    "Preterite",
 ]
 
-const ALL_TENSES = [Tense.PRESENT, Tense.PRETERITE];
-
-class TenseConjugations {
-    constructor(pronouns, conjugations) {
-        this.conjugations = {};
-
-        for (let i = 0; i < pronouns.length; i++) {
-            this.addConjugation(pronouns[i], conjugations[i]);
-        }
-    }
-
-    addConjugation(pronoun, conjugation) {
-        this.conjugations[pronoun] = conjugation
-    }
-}
-
-class ConjugationSet {
-    constructor(tenses, tenseConjugations) {
-        this.tenses = {};
-
-        for (let i = 0; i < tenses.length; i++) {
-            this.addTense(tenses[i], tenseConjugations[i]);
-        }
-    }
-
-    addTense(tense, conjugations) {
-        this.tenses[tense] = conjugations;
-    }
-}
+const ALL_TENSES = [
+    Tense.PRESENT,
+    Tense.PRETERITE,
+];
 
 const VERBS = [
     // Other
-    "leer", "almorzar", "pagar", "tocar", "hablar", "comer", "estar", "ser", "ir",
-    "dormir", "servir", "pedir",
+    "leer", "almorzar", "pagar", "tocar", "hablar", "comer", "estar", "ser",
+    "ir", "dormir", "servir", "pedir",
     // Yo-go
     "decir", "tener", "caer", "venir", "salir",
 ];
 
-const REGULAR_CONJUGATIONS_AR = new ConjugationSet(
-    ALL_TENSES,
-    [
-        new TenseConjugations(ALL_PRONOUNS, ["o", "as", "a", "amos", "an"]),
-        new TenseConjugations(ALL_PRONOUNS, ["é", "aste", "ó", "amos", "aron"]),
-    ]
-);
-const REGULAR_CONJUGATIONS_ER = new ConjugationSet(
-    ALL_TENSES,
-    [
-        new TenseConjugations(ALL_PRONOUNS, ["o", "es", "e", "emos", "en"]),
-        new TenseConjugations(ALL_PRONOUNS, ["í", "iste", "ió", "imos", "ieron"]),
-    ]
-);
-const REGULAR_CONJUGATIONS_IR = new ConjugationSet(
-    ALL_TENSES,
-    [
-        new TenseConjugations(ALL_PRONOUNS, ["o", "es", "e", "imos", "en"]),
-        new TenseConjugations(ALL_PRONOUNS, ["í", "iste", "ió", "imos", "ieron"]),
-    ]
-);
+const REGULAR_CONJUGATIONS_AR = {
+    [Tense.PRESENT]: {
+        [Pronoun.YO]: "o",
+        [Pronoun.TU]: "as",
+        [Pronoun.EL]: "a",
+        [Pronoun.NOSOTROS]: "amos",
+        [Pronoun.ELLOS]: "an",
+    },
+    [Tense.PRETERITE]: {
+        [Pronoun.YO]: "é",
+        [Pronoun.TU]: "aste",
+        [Pronoun.EL]: "ó",
+        [Pronoun.NOSOTROS]: "amos",
+        [Pronoun.ELLOS]: "aron",
+    },
+};
+const REGULAR_CONJUGATIONS_ER = {
+    [Tense.PRESENT]: {
+        [Pronoun.YO]: "o",
+        [Pronoun.TU]: "es",
+        [Pronoun.EL]: "e",
+        [Pronoun.NOSOTROS]: "emos",
+        [Pronoun.ELLOS]: "en",
+    },
+    [Tense.PRETERITE]: {
+        [Pronoun.YO]: "í",
+        [Pronoun.TU]: "iste",
+        [Pronoun.EL]: "ió",
+        [Pronoun.NOSOTROS]: "imos",
+        [Pronoun.ELLOS]: "ieron",
+    },
+};
+const REGULAR_CONJUGATIONS_IR = {
+    [Tense.PRESENT]: {
+        [Pronoun.YO]: "o",
+        [Pronoun.TU]: "es",
+        [Pronoun.EL]: "e",
+        [Pronoun.NOSOTROS]: "imos",
+        [Pronoun.ELLOS]: "en",
+    },
+    [Tense.PRETERITE]: {
+        [Pronoun.YO]: "í",
+        [Pronoun.TU]: "iste",
+        [Pronoun.EL]: "ió",
+        [Pronoun.NOSOTROS]: "imos",
+        [Pronoun.ELLOS]: "ieron",
+    },
+};
 
 // Irregular verbs without root changes (Boots don't count)
 const IRREGULAR_CONJUGATIONS = {
-    "salir": new ConjugationSet(
-        [Tense.PRESENT],
-        [
-            new TenseConjugations([Pronoun.YO], ["go"]),
-        ]
-    ),
-    "venir": new ConjugationSet(
-        [Tense.PRESENT],
-        [
-            new TenseConjugations([Pronoun.YO], ["go"]),
-        ]
-    ),
-    "caer": new ConjugationSet(
-        [Tense.PRESENT],
-        [
-            new TenseConjugations([Pronoun.YO], ["igo"]),
-        ]
-    ),
-    "estar": new ConjugationSet(
-        [Tense.PRESENT, Tense.PRETERITE],
-        [
-            new TenseConjugations([Pronoun.YO, Pronoun.TU, Pronoun.EL, Pronoun.ELLOS], ["oy", "ás", "á", "án"]),
-            new TenseConjugations(ALL_PRONOUNS, ["uve", "uviste", "uvo", "uvimos", "uvieron"]),
-        ]
-    ),
+    "salir": {
+        [Tense.PRESENT]: {
+            [Pronoun.YO]: "salgo",
+        },
+    },
+    "venir": {
+        [Tense.PRESENT]: {
+            [Pronoun.YO]: "vengo",
+        },
+    },
+    "caer": {
+        [Tense.PRESENT]: {
+            [Pronoun.YO]: "caigo",
+        },
+    },
+    "estar": {
+        [Tense.PRESENT]: {
+            [Pronoun.YO]: "oy",
+            [Pronoun.TU]: "ás",
+            [Pronoun.EL]: "á",
+            [Pronoun.ELLOS]: "án",
+        },
+        [Tense.PRETERITE]: {
+            [Pronoun.YO]: "uve",
+            [Pronoun.TU]: "uviste",
+            [Pronoun.EL]: "uvo",
+            [Pronoun.NOSOTROS]: "uvimos",
+            [Pronoun.ELLOS]: "uvieron",
+        },
+    }
 }
 
 // Irregular verbs with root changes (Boots don't count)
 const VERY_IRREGULAR_CONJUGATIONS = {
-    "ser": new ConjugationSet(
-        ALL_TENSES,
-        [
-            new TenseConjugations(ALL_PRONOUNS, ["soy", "eres", "es", "somos", "son"]),
-            new TenseConjugations(ALL_PRONOUNS, ["fui", "fuiste", "fue", "fuimos", "fueron"]),
-        ]
-    ),
-    "ir": new ConjugationSet(
-        ALL_TENSES,
-        [
-            new TenseConjugations(ALL_PRONOUNS, ["voy", "vas", "va", "vamos", "van"]),
-            new TenseConjugations(ALL_PRONOUNS, ["fui", "fuiste", "fue", "fuimos", "fueron"]),
-        ]
-    ),
-    "tener": new ConjugationSet(
-        ALL_TENSES,
-        [
-            new TenseConjugations([Pronoun.YO], ["tengo"]),
-            new TenseConjugations(ALL_PRONOUNS, ["tuve", "tuviste", "tuvo", "tuvimos", "tuvieron"]),
-        ]
-    ),
-    "decir": new ConjugationSet(
-        ALL_TENSES,
-        [
-            new TenseConjugations([Pronoun.YO], ["digo"]),
-            new TenseConjugations(ALL_PRONOUNS, ["dije", "dijiste", "dijo", "dijimos", "dijeron"]),
-        ]
-    ),
+    "ser": {
+        [Tense.PRESENT]: {
+            [Pronoun.YO]: "soy",
+            [Pronoun.TU]: "eres",
+            [Pronoun.EL]: "es",
+            [Pronoun.NOSOTROS]: "son",
+            [Pronoun.ELLOS]: "somos",
+        },
+        [Tense.PRETERITE]: {
+            [Pronoun.YO]: "fui",
+            [Pronoun.TU]: "fuiste",
+            [Pronoun.EL]: "fue",
+            [Pronoun.NOSOTROS]: "fuimos",
+            [Pronoun.ELLOS]: "fueron",
+        },
+    },
+    "ir": {
+        [Tense.PRESENT]: {
+            [Pronoun.YO]: "voy",
+            [Pronoun.TU]: "vas",
+            [Pronoun.EL]: "va",
+            [Pronoun.NOSOTROS]: "vamos",
+            [Pronoun.ELLOS]: "van",
+        },
+        [Tense.PRETERITE]: {
+            [Pronoun.YO]: "fui",
+            [Pronoun.TU]: "fuiste",
+            [Pronoun.EL]: "fue",
+            [Pronoun.NOSOTROS]: "fuimos",
+            [Pronoun.ELLOS]: "fueron",
+        },
+    },
+    "tener": {
+        [Tense.PRESENT]: {
+            [Pronoun.YO]: "tengo",
+        },
+        [Tense.PRETERITE]: {
+            [Pronoun.YO]: "tuve",
+            [Pronoun.TU]: "tuviste",
+            [Pronoun.EL]: "tuvo",
+            [Pronoun.NOSOTROS]: "tuvimos",
+            [Pronoun.ELLOS]: "tuvieron",
+        },
+    },
+    "decir": {
+        [Tense.PRESENT]: {
+            [Pronoun.YO]: "digo",
+        },
+        [Tense.PRETERITE]: {
+            [Pronoun.YO]: "dije",
+            [Pronoun.TU]: "dijiste",
+            [Pronoun.EL]: "dijo",
+            [Pronoun.NOSOTROS]: "dijimos",
+            [Pronoun.ELLOS]: "dijeron",
+        },
+    },
 }
 
 const BOOT_E_I = {
@@ -277,7 +318,7 @@ function remove(list, item) {
 }
 
 function shuffle(list) {
-    for(let i = 0; i < list.length - 1; i++) {
+    for (let i = 0; i < list.length - 1; i++) {
         let j = Math.floor(Math.random() * (list.length - i)) + i;
 
         let temp = list[j];
@@ -293,8 +334,8 @@ function endsWithVowel(text) {
 }
 
 function restockBag(bag, weights) {
-    for(item in weights) {
-        for(let i = 0; i < weights[item]; i++) {
+    for (item in weights) {
+        for (let i = 0; i < weights[item]; i++) {
             bag.push(item);
         }
     }
@@ -303,7 +344,7 @@ function restockBag(bag, weights) {
 }
 
 function pickFromBag(bag, weights) {
-    if(bag.length === 0) {
+    if (bag.length === 0) {
         restockBag(bag, weights);
     }
 
@@ -347,7 +388,7 @@ function generateVerbCategories() {
 
         while (uncategorizaedVerbs.length > 0) {
             let verb = uncategorizaedVerbs.pop();
-            
+
             let isIrregular = hasSpecialConjugationAnyPronoun(
                     IRREGULAR_CONJUGATIONS, verb, i);
             let isVeryIrregular = hasSpecialConjugationAnyPronoun(
@@ -414,7 +455,7 @@ function hasSpecialConjugationAnyPronoun(specialList, verb, tense) {
         return false;
     }
     
-    return tense in specialList[verb].tenses;
+    return tense in specialList[verb];
 }
 
 function hasSpecialConjugation(specialList, verb, tense, pronoun) {
@@ -422,12 +463,13 @@ function hasSpecialConjugation(specialList, verb, tense, pronoun) {
         return false;
     }
 
-    return pronoun in specialList[verb].tenses[tense].conjugations;
+    return pronoun in specialList[verb][tense];
 }
 
 function getConjugation(verb, tense, pronoun) {
-    if (hasSpecialConjugation(VERY_IRREGULAR_CONJUGATIONS, verb, tense, pronoun)) {
-        return VERY_IRREGULAR_CONJUGATIONS[verb].tenses[tense].conjugations[pronoun];
+    if (hasSpecialConjugation(VERY_IRREGULAR_CONJUGATIONS, verb, tense,
+            pronoun)) {
+        return VERY_IRREGULAR_CONJUGATIONS[verb][tense][pronoun];
     }
 
     let root = verb.slice(0, -2);
@@ -450,12 +492,12 @@ function getConjugation(verb, tense, pronoun) {
     }
 
     if (hasSpecialConjugation(IRREGULAR_CONJUGATIONS, verb, tense, pronoun)) {
-        return root + IRREGULAR_CONJUGATIONS[verb].tenses[tense].conjugations[pronoun];
+        return root + IRREGULAR_CONJUGATIONS[verb][tense][pronoun];
     }
 
     if (verb.endsWith("ar")) {
         if (tense == Tense.PRETERITE && pronoun == Pronoun.YO) {
-            if(root.endsWith("c")) {
+            if (root.endsWith("c")) {
                 root = root.slice(0, -1) + "qu";
             } else if (root.endsWith("g")) {
                 root += "u";
@@ -463,7 +505,7 @@ function getConjugation(verb, tense, pronoun) {
                 root = root.slice(0, -1) + "c";
             }
         }
-        return root + REGULAR_CONJUGATIONS_AR.tenses[tense].conjugations[pronoun];
+        return root + REGULAR_CONJUGATIONS_AR[tense][pronoun];
     } else if (verb.endsWith("er")) {
         if (tense == Tense.PRETERITE && endsWithVowel(root)) {
             if (pronoun == Pronoun.TU) {
@@ -477,7 +519,7 @@ function getConjugation(verb, tense, pronoun) {
             }
         }
 
-        return root + REGULAR_CONJUGATIONS_ER.tenses[tense].conjugations[pronoun];
+        return root + REGULAR_CONJUGATIONS_ER[tense][pronoun];
     } else if (verb.endsWith("ir")) {
         if (tense == Tense.PRETERITE && endsWithVowel(root)) {
             if (pronoun == Pronoun.EL) {
@@ -487,7 +529,7 @@ function getConjugation(verb, tense, pronoun) {
             }
         }
         
-        return root + REGULAR_CONJUGATIONS_IR.tenses[tense].conjugations[pronoun];
+        return root + REGULAR_CONJUGATIONS_IR[tense][pronoun];
     }
 
     console.log("Couldn't match verb ending");
@@ -495,7 +537,8 @@ function getConjugation(verb, tense, pronoun) {
 }
 
 function checkAnswer() {
-    let correctConjugation = getConjugation(currentVerb, currentTense, currentPronoun);
+    let correctConjugation = getConjugation(currentVerb, currentTense,
+            currentPronoun);
 
     if (QUESTION_INPUT.value.toLowerCase() === correctConjugation) {
         newQuestion();
@@ -503,7 +546,8 @@ function checkAnswer() {
     else {
         QUESTION_PANEL.setAttribute("visible", "false");
         INCORRECT_POPUP.setAttribute("visible", "true");
-        INCORRECT_LABEL.innerText = `Incorrect. The correct conjugation was ${correctConjugation}.`;
+        INCORRECT_LABEL.innerText = `Incorrect. The correct conjugation was`
+                + ` ${correctConjugation}.`;
     }
 
     // Don't do what the submit button wants. It's wrong!!!!!
