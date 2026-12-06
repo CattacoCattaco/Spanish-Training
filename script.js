@@ -65,7 +65,8 @@ const VERBS = [
     "conducir", "deducir", "inducir", "introducir", "producir", "reducir",
     "reproducir", "traducir", "desleír", "engreír", "freír", "sonreír",
     "disolver", "doler", "morder", "mover", "morir", "volver", "devolver",
-    "remover",
+    "remover", "ducharse", "lavarse", "levantarse", "sentarse", "acostarse",
+    "despertarse", "maquillarse", "sentir",
 ];
 
 const REGULAR_CONJUGATIONS_AR = {
@@ -244,6 +245,10 @@ const BOOTS = {
     "volver": BOOT_O_UE,
     "devolver": BOOT_O_UE,
     "remover": BOOT_O_UE,
+    "sentir": BOOT_E_IE,
+    "sentarse": BOOT_E_IE,
+    "acostarse": BOOT_O_UE,
+    "despertarse": BOOT_E_IE,
 };
 
 // Verbs that get a g in yo form, as a dict for inclusion checking
@@ -331,6 +336,14 @@ const VERB_CATEGORY_WEIGHTS = {
         "regulars": 29,
     },
 };
+
+const REFLEXIVE_PRONOUNS = {
+    [Pronoun.YO]: "me",
+    [Pronoun.TU]: "te",
+    [Pronoun.EL]: "se",
+    [Pronoun.NOSOTROS]: "nos",
+    [Pronoun.ELLOS]: "se",
+}
 
 let tenseBag = [];
 let pronounBag = [];
@@ -531,9 +544,17 @@ function newQuestion() {
 }
 
 function getConjugation(verb, tense, pronoun) {
+    let isReflexive = verb.endsWith("se");
+    let pronouns = "";
+
+    if (isReflexive) {
+        verb = verb.slice(0, -2);
+        pronouns = REFLEXIVE_PRONOUNS[pronoun] + " ";
+    }
+
     if (hasSpecialConjugation(VERY_IRREGULAR_CONJUGATIONS, verb, tense,
             pronoun)) {
-        return VERY_IRREGULAR_CONJUGATIONS[verb][tense][pronoun];
+        return pronouns + VERY_IRREGULAR_CONJUGATIONS[verb][tense][pronoun];
     }
 
     let stem = verb.slice(0, -2);
@@ -577,16 +598,16 @@ function getConjugation(verb, tense, pronoun) {
         stem += "j";
 
         if (pronoun == Pronoun.YO) {
-            return stem + "e";
+            return pronouns + stem + "e";
         } else if (pronoun == Pronoun.EL) {
-            return stem + "o";
+            return pronouns + stem + "o";
         } else if (pronoun == Pronoun.ELLOS) {
-            return stem + "eron";
+            return pronouns + stem + "eron";
         }
     }
 
     if (hasSpecialConjugation(IRREGULAR_CONJUGATIONS, verb, tense, pronoun)) {
-        return stem + IRREGULAR_CONJUGATIONS[verb][tense][pronoun];
+        return pronouns + stem + IRREGULAR_CONJUGATIONS[verb][tense][pronoun];
     }
 
     if (ending == "ar") {
@@ -599,45 +620,46 @@ function getConjugation(verb, tense, pronoun) {
                 stem = stem.slice(0, -1) + "c";
             }
         }
-        return stem + REGULAR_CONJUGATIONS_AR[tense][pronoun];
+        
+        return pronouns + stem + REGULAR_CONJUGATIONS_AR[tense][pronoun];
     } else if (ending == "er") {
         if (tense == Tense.PRETERITE && endsWithVowel(stem)) {
             if (pronoun == Pronoun.TU) {
-                return stem + "íste";
+                return pronouns + stem + "íste";
             } else if (pronoun == Pronoun.EL) {
-                return stem + "yó";
+                return pronouns + stem + "yó";
             } else if (pronoun == Pronoun.NOSOTROS) {
-                return stem + "ímos";
+                return pronouns + stem + "ímos";
             } else if (pronoun == Pronoun.ELLOS) {
-                return stem + "yeron";
+                return pronouns + stem + "yeron";
             }
         }
 
-        return stem + REGULAR_CONJUGATIONS_ER[tense][pronoun];
+        return pronouns + stem + REGULAR_CONJUGATIONS_ER[tense][pronoun];
     } else if (ending == "ir") {
         if (tense == Tense.PRETERITE && endsWithVowel(stem)) {
             if (pronoun == Pronoun.TU) {
-                return stem + "íste";
+                return pronouns + stem + "íste";
             } else if (pronoun == Pronoun.EL) {
                 if(stem.endsWith("i")) {
-                    return stem + "o";
+                    return pronouns + stem + "o";
                 }
                 else {
-                    return stem + "yó";
+                    return pronouns + stem + "yó";
                 }
             } else if (pronoun == Pronoun.NOSOTROS) {
-                return stem + "ímos";
+                return pronouns + stem + "ímos";
             } else if (pronoun == Pronoun.ELLOS) {
                 if(stem.endsWith("i")) {
-                    return stem + "eron";
+                    return pronouns + stem + "eron";
                 }
                 else {
-                    return stem + "yeron";
+                    return pronouns + stem + "yeron";
                 }
             }
         } else if (tense == Tense.PRESENT && endsWithVowel(stem)) {
             if (pronoun == Pronoun.NOSOTROS) {
-                return stem + "ímos";
+                return pronouns + stem + "ímos";
             }
             else {
                 if (stem.endsWith("i")) {
@@ -648,7 +670,7 @@ function getConjugation(verb, tense, pronoun) {
             }
         }
         
-        return stem + REGULAR_CONJUGATIONS_IR[tense][pronoun];
+        return pronouns + stem + REGULAR_CONJUGATIONS_IR[tense][pronoun];
     }
 
     console.log("Couldn't match verb ending");
