@@ -60,9 +60,10 @@ const ALL_TENSES = [
 const VERBS = [
     // Other
     "leer", "almorzar", "pagar", "tocar", "hablar", "comer", "estar", "ser",
-    "ir", "dormir", "servir", "pedir", "reír",
-    // Yo-go
-    "decir", "tener", "caer", "venir", "salir", "oír",
+    "ir", "dormir", "servir", "pedir", "reír", "decir", "tener", "caer",
+    "venir", "salir", "oír", "traer", "poner", "poder", "agradecer", "crecer",
+    "conducir", "deducir", "inducir", "introducir", "producir", "reducir",
+    "reproducir", "traducir",
 ];
 
 const REGULAR_CONJUGATIONS_AR = {
@@ -116,26 +117,6 @@ const REGULAR_CONJUGATIONS_IR = {
 
 // Irregular verbs without stem changes (Boots don't count)
 const IRREGULAR_CONJUGATIONS = {
-    "salir": {
-        [Tense.PRESENT]: {
-            [Pronoun.YO]: "salgo",
-        },
-    },
-    "venir": {
-        [Tense.PRESENT]: {
-            [Pronoun.YO]: "vengo",
-        },
-    },
-    "caer": {
-        [Tense.PRESENT]: {
-            [Pronoun.YO]: "caigo",
-        },
-    },
-    "oír": {
-        [Tense.PRESENT]: {
-            [Pronoun.YO]: "oigo",
-        },
-    },
     "estar": {
         [Tense.PRESENT]: {
             [Pronoun.YO]: "oy",
@@ -150,7 +131,7 @@ const IRREGULAR_CONJUGATIONS = {
             [Pronoun.NOSOTROS]: "uvimos",
             [Pronoun.ELLOS]: "uvieron",
         },
-    }
+    },
 }
 
 // Irregular verbs with stem changes (Boots don't count)
@@ -188,9 +169,6 @@ const VERY_IRREGULAR_CONJUGATIONS = {
         },
     },
     "tener": {
-        [Tense.PRESENT]: {
-            [Pronoun.YO]: "tengo",
-        },
         [Tense.PRETERITE]: {
             [Pronoun.YO]: "tuve",
             [Pronoun.TU]: "tuviste",
@@ -199,16 +177,31 @@ const VERY_IRREGULAR_CONJUGATIONS = {
             [Pronoun.ELLOS]: "tuvieron",
         },
     },
-    "decir": {
-        [Tense.PRESENT]: {
-            [Pronoun.YO]: "digo",
-        },
+    "venir": {
         [Tense.PRETERITE]: {
-            [Pronoun.YO]: "dije",
-            [Pronoun.TU]: "dijiste",
-            [Pronoun.EL]: "dijo",
-            [Pronoun.NOSOTROS]: "dijimos",
-            [Pronoun.ELLOS]: "dijeron",
+            [Pronoun.YO]: "vine",
+            [Pronoun.TU]: "viniste",
+            [Pronoun.EL]: "vino",
+            [Pronoun.NOSOTROS]: "vinimos",
+            [Pronoun.ELLOS]: "vinieron",
+        },
+    },
+    "poner": {
+        [Tense.PRETERITE]: {
+            [Pronoun.YO]: "puse",
+            [Pronoun.TU]: "pusiste",
+            [Pronoun.EL]: "puso",
+            [Pronoun.NOSOTROS]: "pusimos",
+            [Pronoun.ELLOS]: "pusieron",
+        },
+    },
+    "poder": {
+        [Tense.PRETERITE]: {
+            [Pronoun.YO]: "pude",
+            [Pronoun.TU]: "pudiste",
+            [Pronoun.EL]: "pudo",
+            [Pronoun.NOSOTROS]: "pudimos",
+            [Pronoun.ELLOS]: "pudieron",
         },
     },
 }
@@ -236,12 +229,49 @@ const BOOTS = {
     "pedir": BOOT_E_I,
     "dormir": BOOT_O_UE,
     "reír": BOOT_E_I,
+    "poder": BOOT_O_UE,
 };
 
-// Present tense yo irregulars in reverse order of their inclusion in VERBS
-const PRESENT_YO_IRREGULARS = [
-    "oír", "salir", "venir", "caer", "tener", "decir",
-];
+// Verbs that get a g in yo form, as a dict for inclusion checking
+const YO_GO_VERBS = {
+    "decir": true,
+    "tener": true,
+    "caer": true,
+    "venir": true,
+    "salir": true,
+    "oír": true,
+    "traer": true,
+    "poner": true,
+};
+
+// Verbs that get a zc in yo form, as a dict for inclusion checking
+const YO_ZCO_VERBS = {
+    "agradecer": true,
+    "crecer": true,
+    "conocer": true,
+    "conducir": true,
+    "deducir": true,
+    "inducir": true,
+    "introducir": true,
+    "producir": true,
+    "reducir": true,
+    "reproducir": true,
+    "traducir": true,
+};
+
+// Verbs that get a zc in yo form, as a dict for inclusion checking
+const PRETERITE_JE_VERBS = {
+    "conducir": true,
+    "decir": true,
+    "deducir": true,
+    "inducir": true,
+    "introducir": true,
+    "producir": true,
+    "reducir": true,
+    "reproducir": true,
+    "traducir": true,
+    "traer": true,
+};
 
 // Weights of each tense (total = bag size)
 // Prime bag sizes are preferable to minimize overlap of different bags being
@@ -386,27 +416,19 @@ function hasSpecialConjugation(specialList, verb, tense, pronoun) {
     return pronoun in specialList[verb][tense];
 }
 
+function subLast(string, from, to) {
+    let subPos = string.lastIndexOf(from);
+    return string.slice(0, subPos) + to + string.slice(subPos + from.length);
+}
+
 function generateVerbCategories() {
-    let categories = []
+    let categories = [];
 
     for (let i = 0; i < ALL_TENSES.length; i++) {
         categories.push({});
 
         verbCategoryBags.push([]);
         verbBags.push({});
-
-        let uncategorizaedVerbs = [...VERBS];
-
-        if (i === Tense.PRESENT) {
-            categories[i]["yo irregulars"] = {};
-            verbBags[i]["yo irregulars"] = [];
-
-            for (let j = 0; j < PRESENT_YO_IRREGULARS.length; j++) {
-                let verb = PRESENT_YO_IRREGULARS[j];
-                remove(uncategorizaedVerbs, verb);
-                categories[i]["yo irregulars"][verb] = 1;
-            }
-        }
 
         categories[i]["boots"] = {};
         categories[i]["irregulars"] = {};
@@ -416,26 +438,34 @@ function generateVerbCategories() {
         verbBags[i]["irregulars"] = [];
         verbBags[i]["regulars"] = [];
 
-        if (i === Tense.PRETERITE) {
+        if (i == Tense.PRESENT || i == Tense.PRETERITE) {
             categories[i]["yo irregulars"] = {};
             verbBags[i]["yo irregulars"] = [];
         }
 
-        while (uncategorizaedVerbs.length > 0) {
-            let verb = uncategorizaedVerbs.pop();
+        for (let j = 0; j < VERBS.length; j++) {
+            let verb = VERBS[j];
 
             let isIrregular = hasSpecialConjugationAnyPronoun(
                     IRREGULAR_CONJUGATIONS, verb, i);
             let isVeryIrregular = hasSpecialConjugationAnyPronoun(
                     VERY_IRREGULAR_CONJUGATIONS, verb, i);
+                
+            if (i == Tense.PRESENT) {
+                if (verb in YO_GO_VERBS || verb in YO_ZCO_VERBS) {
+                    categories[i]["yo irregulars"][verb] = 1;
+                }
+            }
 
             if (isIrregular || isVeryIrregular) {
                 categories[i]["irregulars"][verb] = 1;
             } else if (verb in BOOTS) {
                 categories[i]["boots"][verb] = 1;
             } else {
-                if (i === Tense.PRETERITE) {
-                    if (verb.endsWith("car") || verb.endsWith("gar")
+                if (i == Tense.PRETERITE) {
+                    if (verb in PRETERITE_JE_VERBS) {
+                        categories[i]["irregulars"][verb] = 1;
+                    } else if (verb.endsWith("car") || verb.endsWith("gar")
                             || verb.endsWith("zar")) {
                         categories[i]["yo irregulars"][verb] = 1;
                         continue;
@@ -462,8 +492,9 @@ function newQuestion() {
     let verbCategory = pickFromBag(categoryBag, categoryWeights);
 
     if (verbCategory === "yo irregulars") {
-        if (Math.random() < 0.4) {
+        if (true){//Math.random() < 0.4) {
             currentPronoun = Pronoun.YO;
+            pronounName = "Yo"
         }
     }
 
@@ -498,16 +529,45 @@ function getConjugation(verb, tense, pronoun) {
         let boot = BOOTS[verb];
 
         if (tense == Tense.PRESENT) {
-            if (pronoun != Pronoun.NOSOTROS) {
-                let subPos = stem.lastIndexOf(boot.from);
-                stem = stem.slice(0, subPos) + boot.to + stem.slice(subPos + 1);
+            if (pronoun == Pronoun.YO && verb in YO_GO_VERBS) {
+                if(boot.to.length == 1) {
+                    stem = subLast(stem, boot.from, boot.to);
+                }
+            } else if (pronoun != Pronoun.NOSOTROS) {
+                stem = subLast(stem, boot.from, boot.to);
             }
         } else if (tense == Tense.PRETERITE && ending == "ir") {
             if (pronoun == Pronoun.EL || pronoun == Pronoun.ELLOS) {
-                let subPos = stem.lastIndexOf(boot.from);
-                stem = stem.slice(0, subPos) + boot.to.slice(0, 1)
-                        + stem.slice(subPos + 1);
+                stem = subLast(stem, boot.from, boot.to.slice(0, 1))
             }
+        }
+    }
+
+    if (tense == Tense.PRESENT && pronoun == Pronoun.YO) {
+        if (verb in YO_GO_VERBS) {
+            if (stem.endsWith("c")) {+ "g"
+                stem = stem.slice(0, -1) + "g";
+            } else if (endsWithVowel(stem)) {
+                stem += "ig";
+            } else {
+                stem += "g";
+            }
+        } else if (verb in YO_ZCO_VERBS) {
+            stem = stem.slice(0, -1) + "zc";
+        }
+    } else if (tense == Tense.PRETERITE && verb in PRETERITE_JE_VERBS) {
+        if (stem.endsWith("c")) {
+            stem = stem.slice(0, -1);
+        }
+
+        stem += "j";
+
+        if (pronoun == Pronoun.YO) {
+            return stem + "e";
+        } else if (pronoun == Pronoun.EL) {
+            return stem + "o";
+        } else if (pronoun == Pronoun.ELLOS) {
+            return stem + "eron";
         }
     }
 
@@ -561,8 +621,7 @@ function getConjugation(verb, tense, pronoun) {
                     return stem + "yeron";
                 }
             }
-        }
-        if (tense == Tense.PRESENT && endsWithVowel(stem)) {
+        } else if (tense == Tense.PRESENT && endsWithVowel(stem)) {
             if (pronoun == Pronoun.NOSOTROS) {
                 return stem + "ímos";
             }
