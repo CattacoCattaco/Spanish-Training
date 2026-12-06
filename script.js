@@ -63,7 +63,9 @@ const VERBS = [
     "ir", "dormir", "servir", "pedir", "reír", "decir", "tener", "caer",
     "venir", "salir", "oír", "traer", "poner", "poder", "agradecer", "crecer",
     "conducir", "deducir", "inducir", "introducir", "producir", "reducir",
-    "reproducir", "traducir",
+    "reproducir", "traducir", "desleír", "engreír", "freír", "sonreír",
+    "disolver", "doler", "morder", "mover", "morir", "volver", "devolver",
+    "remover",
 ];
 
 const REGULAR_CONJUGATIONS_AR = {
@@ -229,7 +231,19 @@ const BOOTS = {
     "pedir": BOOT_E_I,
     "dormir": BOOT_O_UE,
     "reír": BOOT_E_I,
+    "desleír": BOOT_E_I,
+    "engreír": BOOT_E_I,
+    "freír": BOOT_E_I,
+    "sonreír": BOOT_E_I,
     "poder": BOOT_O_UE,
+    "disolver": BOOT_O_UE,
+    "doler": BOOT_O_UE,
+    "morder": BOOT_O_UE,
+    "mover": BOOT_O_UE,
+    "morir": BOOT_O_UE,
+    "volver": BOOT_O_UE,
+    "devolver": BOOT_O_UE,
+    "remover": BOOT_O_UE,
 };
 
 // Verbs that get a g in yo form, as a dict for inclusion checking
