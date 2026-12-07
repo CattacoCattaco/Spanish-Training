@@ -65,16 +65,19 @@ const Stage = {
 
 const DEFINITIONS = {
     "acostarse": [["go to bed", "lie down"]],
+    "adquirir": [["buy", "purchase", "acquire"], ["achieve", "get", "gain"],
+            ["obtain", "acquire", "come by", "take on"]],
     "agradecer": [["thank"]],
     "almorzar": [["lunch", "eat lunch"]],
     "bendecir": [["bless", "wish well", "sanctify", "favor", "favour"],
             ["thank"]],
+    "bienquerer": [["like", "be fond of"]],
     "caer": [["fall", "fall down"]],
     "crecer": [["grow"]],
     "comer": [["eat"]],
-    "conducir": [["drive"], ["run", "manage"], ["lead [to]"]],
+    "conducir": [["drive"], ["run", "manage"], ["lead to"]],
     "contradecir": [["contradict", "disagree with", "go against"]],
-    "decir": [["say", "tell", "talk [to]"]],
+    "decir": [["say", "tell", "talk to"]],
     "deducir": [["deduce", "work out"], ["deduct", "subtract"]],
     "desdecir": [["retract", "go back on", "withdraw", "back down",
             "take back"]],
@@ -90,14 +93,17 @@ const DEFINITIONS = {
     "freír": [["fry"]],
     "hablar": [["talk", "speak"]],
     "inducir": [["induce", "force", "bring on"]],
-    "introducir": [["put [into]", "insert"], ["introduce"],
+    "inquirir": [["inquuire about", "ask about", "question"]],
+    "introducir": [["put into", "insert"], ["introduce"],
             ["enter", "type in", "get in"]],
     "ir": [["go"]],
+    "jugar": [["play"], ["gamble with"]],
     "lavarse": [["wash", "wash up"]],
     "leer": [["read"]],
     "levantarse": [["get up", "stand up", "rise", "rise up", "get out of bed"],
             ["rise up to", "stand up against"], ["peel", "peel off"]],
     "maldecir": [["curse", "wish harm to", "wish evil to"]],
+    "malquerer": [["dislike"]],
     "maquillarse": [["put on makeup"]],
     "morder": [["bite"], ["pinch", "catch"]],
     "morir": [["die"]],
@@ -109,6 +115,7 @@ const DEFINITIONS = {
     "poner": [["put"]],
     "predecir": [["predict"]],
     "producir": [["produce"], ["happen"]],
+    "querer": [["want"], ["love", "like"]],
     "reducir": [["reduce", "shrink", "shorten"], ["overcome"]],
     "reír": [["laugh"]],
     "remover": [["agitate", "stir", "toss", "shake"], ["remove", "oust"]],
@@ -268,6 +275,33 @@ const VERY_IRREGULAR_CONJUGATIONS = {
             [Pronoun.ELLOS]: "pudieron",
         },
     },
+    "querer": {
+        [Tense.PRETERITE]: {
+            [Pronoun.YO]: "quise",
+            [Pronoun.TU]: "quisiste",
+            [Pronoun.EL]: "quiso",
+            [Pronoun.NOSOTROS]: "quisimos",
+            [Pronoun.ELLOS]: "quisieron",
+        },
+    },
+    "bienquerer": {
+        [Tense.PRETERITE]: {
+            [Pronoun.YO]: "bienquise",
+            [Pronoun.TU]: "bienquisiste",
+            [Pronoun.EL]: "bienquiso",
+            [Pronoun.NOSOTROS]: "bienquisimos",
+            [Pronoun.ELLOS]: "bienquisieron",
+        },
+    },
+    "malquerer": {
+        [Tense.PRETERITE]: {
+            [Pronoun.YO]: "malquise",
+            [Pronoun.TU]: "malquisiste",
+            [Pronoun.EL]: "malquiso",
+            [Pronoun.NOSOTROS]: "malquisimos",
+            [Pronoun.ELLOS]: "malquisieron",
+        },
+    },
 }
 
 const BOOT_E_I = {
@@ -280,8 +314,18 @@ const BOOT_E_IE = {
     to: "ie"
 };
 
+const BOOT_I_IE = {
+    from: "i",
+    to: "ie"
+};
+
 const BOOT_O_UE = {
     from: "o",
+    to: "ue"
+};
+
+const BOOT_U_UE = {
+    from: "u",
     to: "ue"
 };
 
@@ -316,6 +360,12 @@ const BOOTS = {
     "sentarse": BOOT_E_IE,
     "acostarse": BOOT_O_UE,
     "despertarse": BOOT_E_IE,
+    "jugar": BOOT_U_UE,
+    "querer": BOOT_E_IE,
+    "bienquerer": BOOT_E_IE,
+    "malquerer": BOOT_E_IE,
+    "adquirir": BOOT_I_IE,
+    "inquirir": BOOT_I_IE,
 };
 
 // Verbs that get a g in yo form, as a dict for inclusion checking
@@ -620,8 +670,8 @@ function newQuestion() {
         newVerbConjugation();
     } else if (stage == Stage.DEFINITION) {
         let definitionCount = DEFINITIONS[currentVerb].length;
-        QUESTION_LABEL.innerText = `Define ${currentVerb.toLowerCase()}.`
-                + ` (${definitionCount} definition`
+        QUESTION_LABEL.innerText = `Define ${currentVerb.toLowerCase()}`
+                + ` in English. (${definitionCount} definition`
                 + `${definitionCount > 1 ? "s" : ""})`;
     }
 
