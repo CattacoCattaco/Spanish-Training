@@ -57,17 +57,78 @@ const ALL_TENSES = [
     Tense.PRETERITE,
 ];
 
-const VERBS = [
-    // Other
-    "leer", "almorzar", "pagar", "tocar", "hablar", "comer", "estar", "ser",
-    "ir", "dormir", "servir", "pedir", "reír", "decir", "tener", "caer",
-    "venir", "salir", "oír", "traer", "poner", "poder", "agradecer", "crecer",
-    "conducir", "deducir", "inducir", "introducir", "producir", "reducir",
-    "reproducir", "traducir", "desleír", "engreír", "freír", "sonreír",
-    "disolver", "doler", "morder", "mover", "morir", "volver", "devolver",
-    "remover", "ducharse", "lavarse", "levantarse", "sentarse", "acostarse",
-    "despertarse", "maquillarse", "sentir",
-];
+const Stage = {
+    CONJUGATION: 0,
+    DEFINITION: 1,
+    RESET: 2,
+}
+
+const DEFINITIONS = {
+    "acostarse": [["go to bed", "lie down"]],
+    "agradecer": [["thank"]],
+    "almorzar": [["lunch", "eat lunch"]],
+    "bendecir": [["bless", "wish well", "sanctify", "favor", "favour"],
+            ["thank"]],
+    "caer": [["fall", "fall down"]],
+    "crecer": [["grow"]],
+    "comer": [["eat"]],
+    "conducir": [["drive"], ["run", "manage"], ["lead [to]"]],
+    "contradecir": [["contradict", "disagree with", "go against"]],
+    "decir": [["say", "tell", "talk [to]"]],
+    "deducir": [["deduce", "work out"], ["deduct", "subtract"]],
+    "desdecir": [["retract", "go back on", "withdraw", "back down",
+            "take back"]],
+    "desleír": [["dissolve"], ["dilute"]],
+    "despertarse": [["wake up"]],
+    "devolver": [["return", "bring back", "give back"]],
+    "disolver": [["dissolve"], ["break up"], ["disperse"]],
+    "doler": [["hurt"]],
+    "dormir": [["sleep"]],
+    "ducharse": [["shower", "take a shower"]],
+    "engreír": [["spoil", "indulge", "pamper"]],
+    "estar": [["be"]],
+    "freír": [["fry"]],
+    "hablar": [["talk", "speak"]],
+    "inducir": [["induce", "force", "bring on"]],
+    "introducir": [["put [into]", "insert"], ["introduce"],
+            ["enter", "type in", "get in"]],
+    "ir": [["go"]],
+    "lavarse": [["wash", "wash up"]],
+    "leer": [["read"]],
+    "levantarse": [["get up", "stand up", "rise", "rise up", "get out of bed"],
+            ["rise up to", "stand up against"], ["peel", "peel off"]],
+    "maldecir": [["curse", "wish harm to", "wish evil to"]],
+    "maquillarse": [["put on makeup"]],
+    "morder": [["bite"], ["pinch", "catch"]],
+    "morir": [["die"]],
+    "mover": [["move", "shift", "waggle"], ["control", "activate", "drive"]],
+    "oír": [["hear"]],
+    "pagar": [["pay"]],
+    "pedir": [["order", "ask for", "request"]],
+    "poder": [["can", "be able to"]],
+    "poner": [["put"]],
+    "predecir": [["predict"]],
+    "producir": [["produce"], ["happen"]],
+    "reducir": [["reduce", "shrink", "shorten"], ["overcome"]],
+    "reír": [["laugh"]],
+    "remover": [["agitate", "stir", "toss", "shake"], ["remove", "oust"]],
+    "reproducir": [["reproduce", "replicate", "copy", "duplicate", "repeat"],
+            ["recur", "spread"]],
+    "salir": [["go out", "leave"], ["go out with", "date"], 
+            ["sprout", "come out"]],
+    "sentarse": [["sit", "sit down"], ["settle"]],
+    "sentir": [["feel", "sense", "hear", "taste", "think"],
+            ["regret", "feel bad about", "feel sorry about"]],
+    "ser": [["be"]],
+    "servir": [["serve"]],
+    "sonreír": [["smile"]],
+    "tener": [["have"]],
+    "traducir": [["translate"], ["clarify", "reword", "explain"]],
+    "traer": [["bring"], ["have on you", "have on hand", "hold"]],
+    "tocar": [["touch"], ["to play"]],
+    "venir": [["come", "arrive"], ["return", "come back"]],
+    "volver": [["return", "come back"], ["start over", "do again", "redo"]],
+}
 
 const REGULAR_CONJUGATIONS_AR = {
     [Tense.PRESENT]: {
@@ -227,6 +288,12 @@ const BOOT_O_UE = {
 const BOOTS = {
     "tener": BOOT_E_IE,
     "decir": BOOT_E_I,
+    "bendecir": BOOT_E_I,
+    "maldecir": BOOT_E_I,
+    "predecir": BOOT_E_I,
+    "contradecir": BOOT_E_I,
+    "desdecir": BOOT_E_I,
+    "venir": BOOT_E_IE,
     "almorzar": BOOT_O_UE,
     "servir": BOOT_E_I,
     "pedir": BOOT_E_I,
@@ -254,6 +321,11 @@ const BOOTS = {
 // Verbs that get a g in yo form, as a dict for inclusion checking
 const YO_GO_VERBS = {
     "decir": true,
+    "bendecir": true,
+    "maldecir": true,
+    "predecir": true,
+    "contradecir": true,
+    "desdecir": true,
     "tener": true,
     "caer": true,
     "venir": true,
@@ -280,11 +352,16 @@ const YO_ZCO_VERBS = {
 
 // Verbs that get a zc in yo form, as a dict for inclusion checking
 const PRETERITE_JE_VERBS = {
+    "bendecir": true,
     "conducir": true,
+    "contradecir": true,
     "decir": true,
     "deducir": true,
+    "desdecir": true,
     "inducir": true,
     "introducir": true,
+    "maldecir": true,
+    "predecir": true,
     "producir": true,
     "reducir": true,
     "reproducir": true,
@@ -357,6 +434,8 @@ const VERB_CATEGORIES = generateVerbCategories();
 let currentVerb;
 let currentTense;
 let currentPronoun;
+
+let stage = Stage.RESET;
 
 window.onload = start;
 
@@ -470,9 +549,7 @@ function generateVerbCategories() {
             verbBags[i]["yo irregulars"] = [];
         }
 
-        for (let j = 0; j < VERBS.length; j++) {
-            let verb = VERBS[j];
-
+        for (verb in DEFINITIONS) {
             let isIrregular = hasSpecialConjugationAnyPronoun(
                     IRREGULAR_CONJUGATIONS, verb, i);
             let isVeryIrregular = hasSpecialConjugationAnyPronoun(
@@ -507,7 +584,7 @@ function generateVerbCategories() {
     return categories;
 }
 
-function newQuestion() {
+function newVerbConjugation() {
     let pronounName = pickFromBag(pronounBag, PRONOUN_WEIGHTS);
     currentPronoun = PRONOUN_OF_NAME[pronounName];
 
@@ -519,7 +596,7 @@ function newQuestion() {
     let verbCategory = pickFromBag(categoryBag, categoryWeights);
 
     if (verbCategory === "yo irregulars") {
-        if (true){//Math.random() < 0.4) {
+        if (Math.random() < 0.4) {
             currentPronoun = Pronoun.YO;
             pronounName = "Yo"
         }
@@ -528,14 +605,25 @@ function newQuestion() {
     let verbBag = verbBags[currentTense][verbCategory];
     let verbWeights = VERB_CATEGORIES[currentTense][verbCategory];
 
-    console.log(verbBag);
-    console.log(verbWeights);
-
     currentVerb = pickFromBag(verbBag, verbWeights);
 
     QUESTION_LABEL.innerText = `Conjugate ${currentVerb.toLowerCase()} in `
             + `${TENSE_NAMES[currentTense].toLowerCase()} tense for `
             + `${pronounName.toLowerCase()}`;
+}
+
+function newQuestion() {
+    stage++;
+    
+    if (stage >= Stage.RESET) {
+        stage = Stage.CONJUGATION;
+        newVerbConjugation();
+    } else if (stage == Stage.DEFINITION) {
+        let definitionCount = DEFINITIONS[currentVerb].length;
+        QUESTION_LABEL.innerText = `Define ${currentVerb.toLowerCase()}.`
+                + ` (${definitionCount} definition`
+                + `${definitionCount > 1 ? "s" : ""})`;
+    }
 
     QUESTION_INPUT.value = "";
     
@@ -565,7 +653,7 @@ function getConjugation(verb, tense, pronoun) {
 
         if (tense == Tense.PRESENT) {
             if (pronoun == Pronoun.YO && verb in YO_GO_VERBS) {
-                if(boot.to.length == 1) {
+                if (boot.to.length == 1) {
                     stem = subLast(stem, boot.from, boot.to);
                 }
             } else if (pronoun != Pronoun.NOSOTROS) {
@@ -591,7 +679,9 @@ function getConjugation(verb, tense, pronoun) {
             stem = stem.slice(0, -1) + "zc";
         }
     } else if (tense == Tense.PRETERITE && verb in PRETERITE_JE_VERBS) {
-        if (stem.endsWith("c")) {
+        if (stem.endsWith("dec")) {
+            stem = stem.slice(0, -2) + "i";
+        } else if (stem.endsWith("c")) {
             stem = stem.slice(0, -1);
         }
 
@@ -620,7 +710,7 @@ function getConjugation(verb, tense, pronoun) {
                 stem = stem.slice(0, -1) + "c";
             }
         }
-        
+
         return pronouns + stem + REGULAR_CONJUGATIONS_AR[tense][pronoun];
     } else if (ending == "er") {
         if (tense == Tense.PRETERITE && endsWithVowel(stem)) {
@@ -641,7 +731,7 @@ function getConjugation(verb, tense, pronoun) {
             if (pronoun == Pronoun.TU) {
                 return pronouns + stem + "íste";
             } else if (pronoun == Pronoun.EL) {
-                if(stem.endsWith("i")) {
+                if (stem.endsWith("i")) {
                     return pronouns + stem + "o";
                 }
                 else {
@@ -650,7 +740,7 @@ function getConjugation(verb, tense, pronoun) {
             } else if (pronoun == Pronoun.NOSOTROS) {
                 return pronouns + stem + "ímos";
             } else if (pronoun == Pronoun.ELLOS) {
-                if(stem.endsWith("i")) {
+                if (stem.endsWith("i")) {
                     return pronouns + stem + "eron";
                 }
                 else {
@@ -678,17 +768,52 @@ function getConjugation(verb, tense, pronoun) {
 }
 
 function checkAnswer() {
-    let correctConjugation = getConjugation(currentVerb, currentTense,
-            currentPronoun);
+    let isCorrect;
+    let correctAnswer = "";
 
-    if (QUESTION_INPUT.value.toLowerCase() === correctConjugation) {
+    let answer = QUESTION_INPUT.value.toLowerCase();
+
+    if (stage == Stage.CONJUGATION) {
+        correctAnswer = getConjugation(currentVerb, currentTense,
+                currentPronoun);
+        isCorrect = answer == correctAnswer;
+    } else if (stage == Stage.DEFINITION) {
+        let definitions = DEFINITIONS[currentVerb];
+
+        let guesses = answer.replaceAll(/,\s*/g, ",").replaceAll("to ", "")
+        guesses = guesses.split(",");
+
+        isCorrect = true;
+        for (let i = 0; i < definitions.length; i++) {
+            correctAnswer += definitions[i][0] + ", ";
+
+            if(isCorrect) {
+                let definitionIncluded = false;
+
+                for (let j = 0; j < guesses.length; j++) {
+                    if (definitions[i].includes(guesses[i])) {
+                        definitionIncluded = true;
+                        break;
+                    }
+                }
+                
+                if (!definitionIncluded) {
+                    isCorrect = false;
+                }
+            }
+        }
+
+        correctAnswer = correctAnswer.slice(0, -2);
+    }
+
+    if (isCorrect) {
         newQuestion();
     }
     else {
         QUESTION_PANEL.setAttribute("visible", "false");
         INCORRECT_POPUP.setAttribute("visible", "true");
-        INCORRECT_LABEL.innerText = `Incorrect. The correct conjugation was`
-                + ` ${correctConjugation}.`;
+        INCORRECT_LABEL.innerText = `Incorrect. The correct answer was`
+                + ` ${correctAnswer}.`;
     }
 
     // Don't do what the submit button wants. It's wrong!!!!!
