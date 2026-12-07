@@ -609,6 +609,10 @@ function generateVerbCategories() {
                 if (verb in YO_GO_VERBS || verb in YO_ZCO_VERBS) {
                     categories[i]["yo irregulars"][verb] = 1;
                 }
+            } else if (i == Tense.PRETERITE) {
+                if (verb in PRETERITE_JE_VERBS) {
+                    isVeryIrregular = true;
+                }
             }
 
             if (isIrregular || isVeryIrregular) {
