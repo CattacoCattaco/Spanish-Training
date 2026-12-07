@@ -69,9 +69,10 @@ const DEFINITIONS = {
             ["obtain", "acquire", "come by", "take on"]],
     "agradecer": [["thank"]],
     "almorzar": [["lunch", "eat lunch"]],
+    "avergonzarse": [["feel ashamed", "feel embarrassed", "be ashamed",
+            "be embarrassed"]],
     "bendecir": [["bless", "wish well", "sanctify", "favor", "favour"],
             ["thank"]],
-    "bienquerer": [["like", "be fond of"]],
     "caer": [["fall", "fall down"]],
     "crecer": [["grow"]],
     "comer": [["eat"]],
@@ -103,12 +104,12 @@ const DEFINITIONS = {
     "levantarse": [["get up", "stand up", "rise", "rise up", "get out of bed"],
             ["rise up to", "stand up against"], ["peel", "peel off"]],
     "maldecir": [["curse", "wish harm to", "wish evil to"]],
-    "malquerer": [["dislike"]],
     "maquillarse": [["put on makeup"]],
     "morder": [["bite"], ["pinch", "catch"]],
     "morir": [["die"]],
     "mover": [["move", "shift", "waggle"], ["control", "activate", "drive"]],
     "oír": [["hear"]],
+    "oler": [["smell"]],
     "pagar": [["pay"]],
     "pedir": [["order", "ask for", "request"]],
     "poder": [["can", "be able to"]],
@@ -324,6 +325,16 @@ const BOOT_O_UE = {
     to: "ue"
 };
 
+const BOOT_O_HUE = {
+    from: "o",
+    to: "hue"
+};
+
+const BOOT_O_ÜE = {
+    from: "o",
+    to: "üe"
+};
+
 const BOOT_U_UE = {
     from: "u",
     to: "ue"
@@ -362,10 +373,10 @@ const BOOTS = {
     "despertarse": BOOT_E_IE,
     "jugar": BOOT_U_UE,
     "querer": BOOT_E_IE,
-    "bienquerer": BOOT_E_IE,
-    "malquerer": BOOT_E_IE,
     "adquirir": BOOT_I_IE,
     "inquirir": BOOT_I_IE,
+    "oler": BOOT_O_HUE,
+    "avergonzarse": BOOT_O_ÜE,
 };
 
 // Verbs that get a g in yo form, as a dict for inclusion checking
