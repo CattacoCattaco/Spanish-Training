@@ -69,6 +69,7 @@ const DEFINITIONS = {
             ["obtain", "acquire", "come by", "take on"]],
     "agradecer": [["thank"]],
     "almorzar": [["lunch", "eat lunch"]],
+    "atribuir": [["attribute"], ["assign", "give"]],
     "avergonzarse": [["feel ashamed", "feel embarrassed", "be ashamed",
             "be embarrassed"]],
     "bendecir": [["bless", "wish well", "sanctify", "favor", "favour"],
@@ -77,6 +78,7 @@ const DEFINITIONS = {
     "crecer": [["grow"]],
     "comer": [["eat"]],
     "conducir": [["drive"], ["run", "manage"], ["lead to"]],
+    "construir": [["construct", "build", "put up", "form"]],
     "contradecir": [["contradict", "disagree with", "go against"]],
     "decir": [["say", "tell", "talk to"]],
     "deducir": [["deduce", "work out"], ["deduct", "subtract"]],
@@ -84,6 +86,7 @@ const DEFINITIONS = {
             "take back"]],
     "desleír": [["dissolve"], ["dilute"]],
     "despertarse": [["wake up"]],
+    "desvaír": [["fade (something)", "fade"], ["diminish", "lessen"]],
     "devolver": [["return", "bring back", "give back"]],
     "disolver": [["dissolve"], ["break up"], ["disperse"]],
     "doler": [["hurt"]],
@@ -93,6 +96,7 @@ const DEFINITIONS = {
     "estar": [["be"]],
     "freír": [["fry"]],
     "hablar": [["talk", "speak"]],
+    "huir": [["run away", "flee", "evade"], ["escape", "break out"]],
     "inducir": [["induce", "force", "bring on"]],
     "inquirir": [["inquuire about", "ask about", "question"]],
     "introducir": [["put into", "insert"], ["introduce"],
@@ -131,7 +135,7 @@ const DEFINITIONS = {
     "servir": [["serve"]],
     "sonreír": [["smile"]],
     "tener": [["have"]],
-    "traducir": [["translate"], ["clarify", "reword", "explain"]],
+    "traducir": [["translate"], ["clarify", "reword", "explain", "rephrase"]],
     "traer": [["bring"], ["have on you", "have on hand", "hold"]],
     "tocar": [["touch"], ["to play"]],
     "venir": [["come", "arrive"], ["return", "come back"]],
@@ -202,6 +206,11 @@ const IRREGULAR_CONJUGATIONS = {
             [Pronoun.EL]: "uvo",
             [Pronoun.NOSOTROS]: "uvimos",
             [Pronoun.ELLOS]: "uvieron",
+        },
+    },
+    "huir": {
+        [Tense.PRETERITE]: {
+            [Pronoun.YO]: "i",
         },
     },
 }
@@ -283,24 +292,6 @@ const VERY_IRREGULAR_CONJUGATIONS = {
             [Pronoun.EL]: "quiso",
             [Pronoun.NOSOTROS]: "quisimos",
             [Pronoun.ELLOS]: "quisieron",
-        },
-    },
-    "bienquerer": {
-        [Tense.PRETERITE]: {
-            [Pronoun.YO]: "bienquise",
-            [Pronoun.TU]: "bienquisiste",
-            [Pronoun.EL]: "bienquiso",
-            [Pronoun.NOSOTROS]: "bienquisimos",
-            [Pronoun.ELLOS]: "bienquisieron",
-        },
-    },
-    "malquerer": {
-        [Tense.PRETERITE]: {
-            [Pronoun.YO]: "malquise",
-            [Pronoun.TU]: "malquisiste",
-            [Pronoun.EL]: "malquiso",
-            [Pronoun.NOSOTROS]: "malquisimos",
-            [Pronoun.ELLOS]: "malquisieron",
         },
     },
 }
@@ -620,9 +611,19 @@ function generateVerbCategories() {
                 if (verb in YO_GO_VERBS || verb in YO_ZCO_VERBS) {
                     categories[i]["yo irregulars"][verb] = 1;
                 }
+                if (verb.endsWith("uir") || verb.endsWith("aír")
+                        || verb.endsWith("oír")) {
+                    isIrregular = true;
+                }
             } else if (i == Tense.PRETERITE) {
-                if (verb in PRETERITE_JE_VERBS) {
+                if (verb == "huir") {
+                    categories[i]["yo irregulars"][verb] = 1;
+                    isIrregular = false;
+                } else if (verb in PRETERITE_JE_VERBS) {
                     isVeryIrregular = true;
+                } else if (verb.endsWith("car") || verb.endsWith("gar")
+                        || verb.endsWith("zar")) {
+                    categories[i]["yo irregulars"][verb] = 1;
                 }
             }
 
@@ -631,16 +632,6 @@ function generateVerbCategories() {
             } else if (verb in BOOTS) {
                 categories[i]["boots"][verb] = 1;
             } else {
-                if (i == Tense.PRETERITE) {
-                    if (verb in PRETERITE_JE_VERBS) {
-                        categories[i]["irregulars"][verb] = 1;
-                    } else if (verb.endsWith("car") || verb.endsWith("gar")
-                            || verb.endsWith("zar")) {
-                        categories[i]["yo irregulars"][verb] = 1;
-                        continue;
-                    }
-                }
-
                 categories[i]["regulars"][verb] = 1;
             }
         }
@@ -661,10 +652,8 @@ function newVerbConjugation() {
     let verbCategory = pickFromBag(categoryBag, categoryWeights);
 
     if (verbCategory === "yo irregulars") {
-        if (Math.random() < 0.4) {
-            currentPronoun = Pronoun.YO;
-            pronounName = "Yo"
-        }
+        currentPronoun = Pronoun.YO;
+        pronounName = "Yo";
     }
 
     let verbBag = verbBags[currentTense][verbCategory];
@@ -814,12 +803,15 @@ function getConjugation(verb, tense, pronoun) {
             }
         } else if (tense == Tense.PRESENT && endsWithVowel(stem)) {
             if (pronoun == Pronoun.NOSOTROS) {
-                return pronouns + stem + "ímos";
+                if (verb.endsWith("ír")) {
+                    return pronouns + stem + "ímos";
+                }
             }
             else {
                 if (stem.endsWith("i")) {
                     stem = stem.slice(0, -1) + "í";
-                } else if (stem.endsWith("o")) {
+                } else if (verb.endsWith("oír") || verb.endsWith("aír")
+                        || stem.endsWith("u")) {
                     stem += "y";
                 }
             }
