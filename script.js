@@ -80,6 +80,8 @@ const DEFINITIONS = {
     "conducir": [["drive"], ["run", "manage"], ["lead to"]],
     "construir": [["construct", "build", "put up", "form"]],
     "contradecir": [["contradict", "disagree with", "go against"]],
+    "dar": [["give", "hand", "pass", "donate"], ["teach"], ["bear", "produce"],
+            ["organize", "organise", "throw", "hold"], ["cause to be", "make"]],
     "decir": [["say", "tell", "talk to"]],
     "deducir": [["deduce", "work out"], ["deduct", "subtract"]],
     "desdecir": [["retract", "go back on", "withdraw", "back down",
@@ -141,6 +143,8 @@ const DEFINITIONS = {
     "traer": [["bring"], ["have on you", "have on hand", "hold"]],
     "tocar": [["touch"], ["to play"]],
     "venir": [["come", "arrive"], ["return", "come back"]],
+    "ver": [["see", "watch"], ["understand"],
+            ["consider", "look at", "go over", "examine"]],
     "volver": [["return", "come back"], ["start over", "do again", "redo"]],
 }
 
@@ -203,6 +207,27 @@ const IRREGULAR_CONJUGATIONS = {
             [Pronoun.ELLOS]: "án",
         },
     },
+    "dar": {
+        [Tense.PRESENT]: {
+            [Pronoun.YO]: "doy",
+        },
+        [Tense.PRETERITE]: {
+            [Pronoun.YO]: "i",
+            [Pronoun.TU]: "iste",
+            [Pronoun.EL]: "io",
+            [Pronoun.NOSOTROS]: "imos",
+            [Pronoun.ELLOS]: "ieron",
+        },
+    },
+    "ver": {
+        [Tense.PRESENT]: {
+            [Pronoun.YO]: "veo",
+        },
+        [Tense.PRETERITE]: {
+            [Pronoun.YO]: "i",
+            [Pronoun.EL]: "io",
+        },
+    },
     "huir": {
         [Tense.PRETERITE]: {
             [Pronoun.YO]: "i",
@@ -242,6 +267,11 @@ const VERY_IRREGULAR_CONJUGATIONS = {
             [Pronoun.EL]: "fue",
             [Pronoun.NOSOTROS]: "fuimos",
             [Pronoun.ELLOS]: "fueron",
+        },
+    },
+    "sé": {
+        [Tense.PRESENT]: {
+            [Pronoun.YO]: "sé",
         },
     },
 }
@@ -551,6 +581,20 @@ function hasSpecialConjugation(specialList, verb, tense, pronoun) {
     return pronoun in specialList[verb][tense];
 }
 
+function hasSpecialConjugationYoOnly(specialList, verb, tense) {
+    if (!hasSpecialConjugation(specialList, verb, tense, Pronoun.YO)) {
+        return false;
+    }
+
+    for (i = Pronoun.TU; i < ALL_PRONOUNS.length; i++) {
+        if (hasSpecialConjugation(specialList, verb, tense, i)) {
+            return false;
+        }
+    }
+    
+    return true;
+}
+
 function subLast(string, from, to) {
     let subPos = string.lastIndexOf(from);
     return string.slice(0, subPos) + to + string.slice(subPos + from.length);
@@ -583,6 +627,16 @@ function generateVerbCategories() {
                     IRREGULAR_CONJUGATIONS, verb, i);
             let isVeryIrregular = hasSpecialConjugationAnyPronoun(
                     VERY_IRREGULAR_CONJUGATIONS, verb, i);
+            
+            if (isIrregular && hasSpecialConjugationYoOnly(
+                    IRREGULAR_CONJUGATIONS, verb, i)) {
+                categories[i]["yo irregulars"][verb] = 1;
+                isIrregular = false;
+            } else if (isVeryIrregular && hasSpecialConjugationYoOnly(
+                    VERY_IRREGULAR_CONJUGATIONS, verb, i)) {
+                categories[i]["yo irregulars"][verb] = 1;
+                isVeryIrregular = false;
+            }
                 
             if (i == Tense.PRESENT) {
                 if (verb in YO_GO_VERBS || verb in YO_ZCO_VERBS) {
@@ -593,10 +647,7 @@ function generateVerbCategories() {
                     isIrregular = true;
                 }
             } else if (i == Tense.PRETERITE) {
-                if (verb == "huir") {
-                    categories[i]["yo irregulars"][verb] = 1;
-                    isIrregular = false;
-                } else if (verb in PRETERITE_JE_VERBS
+                if (verb in PRETERITE_JE_VERBS
                         || verb in PRETERITE_NORMAL_IRREGULAR_STEMS) {
                     isVeryIrregular = true;
                 } else if (verb.endsWith("car") || verb.endsWith("gar")
