@@ -785,7 +785,7 @@ function getConjugation(verb, tense, pronoun) {
     if (ending == "ar") {
         if (tense == Tense.PRETERITE && pronoun == Pronoun.YO) {
             if (stem.endsWith("c")) {
-                stem = stem.slice(0, -1) + "qu";
+                stIRREGULAem = stem.slice(0, -1) + "qu";
             } else if (stem.endsWith("g")) {
                 stem += "u";
             } else if (stem.endsWith("z")) {
@@ -810,7 +810,7 @@ function getConjugation(verb, tense, pronoun) {
         return pronouns + stem + REGULAR_CONJUGATIONS_ER[tense][pronoun];
     } else if (ending == "ir") {
         if (tense == Tense.PRETERITE && endsWithVowel(stem)) {
-            if (pronoun == Pronoun.TU) {
+            if (pronoun == Pronoun.TU && stem.endsWith("ír")) {
                 return pronouns + stem + "íste";
             } else if (pronoun == Pronoun.EL) {
                 if (stem.endsWith("i")) {
@@ -819,7 +819,7 @@ function getConjugation(verb, tense, pronoun) {
                 else {
                     return pronouns + stem + "yó";
                 }
-            } else if (pronoun == Pronoun.NOSOTROS) {
+            } else if (pronoun == Pronoun.NOSOTROS && stem.endsWith("ír")) {
                 return pronouns + stem + "ímos";
             } else if (pronoun == Pronoun.ELLOS) {
                 if (stem.endsWith("i")) {
