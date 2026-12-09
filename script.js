@@ -70,6 +70,7 @@ const DEFINITIONS = {
     "agradecer": [["thank"]],
     "almorzar": [["lunch", "eat lunch"]],
     "argüir": [["argue", "make a case", "contend"], ["deduce"]],
+    "atañer": [["be of concern to", "have to do with", "concern"]],
     "atribuir": [["attribute"], ["assign", "give"]],
     "avergonzarse": [["feel ashamed", "feel embarrassed", "be ashamed",
             "be embarrassed"]],
@@ -97,6 +98,7 @@ const DEFINITIONS = {
     "dormir": [["sleep"]],
     "ducharse": [["shower", "take a shower"]],
     "engreír": [["spoil", "indulge", "pamper"]],
+    "engullir": [["gobble", "scarf", "wolf"], ["guzzle"]],
     "estar": [["be"]],
     "freír": [["fry"]],
     "hablar": [["talk", "speak"]],
@@ -116,6 +118,7 @@ const DEFINITIONS = {
     "morder": [["bite"], ["pinch", "catch"]],
     "morir": [["die"]],
     "mover": [["move", "shift", "waggle"], ["control", "activate", "drive"]],
+    "muñir": [["rig", "manipulate"]],
     "oír": [["hear"]],
     "oler": [["smell"]],
     "pagar": [["pay"]],
@@ -141,14 +144,16 @@ const DEFINITIONS = {
     "ser": [["be"]],
     "servir": [["serve"]],
     "sonreír": [["smile"]],
+    "tañer": [["play (instrument)"], ["ring"]],
     "tener": [["have"]],
     "traducir": [["translate"], ["clarify", "reword", "explain", "rephrase"]],
     "traer": [["bring"], ["have on you", "have on hand", "hold"]],
-    "tocar": [["touch"], ["to play"]],
+    "tocar": [["touch"], ["play (instrument)"]],
     "venir": [["come", "arrive"], ["return", "come back"]],
     "ver": [["see", "watch"], ["understand"],
             ["consider", "look at", "go over", "examine"]],
     "volver": [["return", "come back"], ["start over", "do again", "redo"]],
+    "zambullirse": [["dive", "plunge"], ["engross yourself"]],
 }
 
 const REGULAR_CONJUGATIONS_AR = {
@@ -656,6 +661,9 @@ function generateVerbCategories() {
                 } else if (verb.endsWith("car") || verb.endsWith("gar")
                         || verb.endsWith("zar")) {
                     categories[i]["yo irregulars"][verb] = 1;
+                } else if (verb.endsWith("ñer") || verb.endsWith("ller")
+                        || verb.endsWith("ñir") || verb.endsWith("llir")) {
+                    isIrregular = true;
                 }
             }
 
@@ -774,10 +782,17 @@ function getConjugation(verb, tense, pronoun) {
 
             return pronouns + stem + PRETERITE_JE_CONJUGATIONS[pronoun];
         } else if (verb in PRETERITE_NORMAL_IRREGULAR_STEMS) {
-            stem = PRETERITE_NORMAL_IRREGULAR_STEMS[verb]
+            stem = PRETERITE_NORMAL_IRREGULAR_STEMS[verb];
 
             return pronouns + stem
                     + PRETERITE_NORMAL_IRREGULAR_CONJUGATIONS[pronoun];
+        } else if (stem.endsWith("ñ") || stem.endsWith("ll")
+                && (ending == "er" || ending == "ir")) {
+            if(pronoun == Pronoun.EL) {
+                return stem + "ó";
+            } else if(pronoun == Pronoun.ELLOS) {
+                return stem + "endo";
+            }
         }
     }
 
