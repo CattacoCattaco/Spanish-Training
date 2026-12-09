@@ -69,6 +69,7 @@ const DEFINITIONS = {
             ["obtain", "acquire", "come by", "take on"]],
     "agradecer": [["thank"]],
     "almorzar": [["lunch", "eat lunch"]],
+    "argüir": [["argue", "make a case", "contend"], ["deduce"]],
     "atribuir": [["attribute"], ["assign", "give"]],
     "avergonzarse": [["feel ashamed", "feel embarrassed", "be ashamed",
             "be embarrassed"]],
@@ -87,6 +88,7 @@ const DEFINITIONS = {
     "desdecir": [["retract", "go back on", "withdraw", "back down",
             "take back"]],
     "desleír": [["dissolve"], ["dilute"]],
+    "desosar": [["debone"], ["pit", "stone"]],
     "despertarse": [["wake up"]],
     "desvaír": [["fade (something)", "fade"], ["diminish", "lessen"]],
     "devolver": [["return", "bring back", "give back"]],
@@ -123,6 +125,7 @@ const DEFINITIONS = {
     "predecir": [["predict"]],
     "producir": [["produce"], ["happen"]],
     "querer": [["want"], ["love", "like"]],
+    "reargüir": [["retort"], ["dispute", "challenge"]],
     "reducir": [["reduce", "shrink", "shorten"], ["overcome"]],
     "reír": [["laugh"]],
     "remover": [["agitate", "stir", "toss", "shake"], ["remove", "oust"]],
@@ -347,6 +350,7 @@ const BOOTS = {
     "adquirir": BOOT_I_IE,
     "inquirir": BOOT_I_IE,
     "oler": BOOT_O_HUE,
+    "desosar": BOOT_O_HUE,
     "avergonzarse": BOOT_O_ÜE,
 };
 
@@ -530,9 +534,8 @@ function shuffle(list) {
     }
 }
 
-function endsWithVowel(text) {
-    return (text.endsWith("a") || text.endsWith("e") || text.endsWith("i")
-            || text.endsWith("o") || text.endsWith("u"));
+function endsWithVowel(string) {
+    return (/[aeiouáéíóúü]$/.test(string));
 }
 
 function restockBag(bag, weights) {
@@ -642,8 +645,8 @@ function generateVerbCategories() {
                 if (verb in YO_GO_VERBS || verb in YO_ZCO_VERBS) {
                     categories[i]["yo irregulars"][verb] = 1;
                 }
-                if (verb.endsWith("uir") || verb.endsWith("aír")
-                        || verb.endsWith("oír")) {
+                if (verb.endsWith("uir") || verb.endsWith("üir")
+                        || verb.endsWith("aír") || verb.endsWith("oír")) {
                     isIrregular = true;
                 }
             } else if (i == Tense.PRETERITE) {
@@ -838,8 +841,7 @@ function getConjugation(verb, tense, pronoun) {
             else {
                 if (stem.endsWith("i")) {
                     stem = stem.slice(0, -1) + "í";
-                } else if (verb.endsWith("oír") || verb.endsWith("aír")
-                        || stem.endsWith("u")) {
+                } else if (endsWithVowel(stem) && !stem.endsWith("í")) {
                     stem += "y";
                 }
             }
