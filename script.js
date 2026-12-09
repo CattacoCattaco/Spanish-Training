@@ -126,6 +126,8 @@ const DEFINITIONS = {
     "remover": [["agitate", "stir", "toss", "shake"], ["remove", "oust"]],
     "reproducir": [["reproduce", "replicate", "copy", "duplicate", "repeat"],
             ["recur", "spread"]],
+    "saber": [["know", "learn (preterite)", "be familiar with"],
+            ["have a flavor", "have a flavour", "taste"]],
     "salir": [["go out", "leave"], ["go out with", "date"], 
             ["sprout", "come out"]],
     "sentarse": [["sit", "sit down"], ["settle"]],
@@ -200,13 +202,6 @@ const IRREGULAR_CONJUGATIONS = {
             [Pronoun.EL]: "á",
             [Pronoun.ELLOS]: "án",
         },
-        [Tense.PRETERITE]: {
-            [Pronoun.YO]: "uve",
-            [Pronoun.TU]: "uviste",
-            [Pronoun.EL]: "uvo",
-            [Pronoun.NOSOTROS]: "uvimos",
-            [Pronoun.ELLOS]: "uvieron",
-        },
     },
     "huir": {
         [Tense.PRETERITE]: {
@@ -247,51 +242,6 @@ const VERY_IRREGULAR_CONJUGATIONS = {
             [Pronoun.EL]: "fue",
             [Pronoun.NOSOTROS]: "fuimos",
             [Pronoun.ELLOS]: "fueron",
-        },
-    },
-    "tener": {
-        [Tense.PRETERITE]: {
-            [Pronoun.YO]: "tuve",
-            [Pronoun.TU]: "tuviste",
-            [Pronoun.EL]: "tuvo",
-            [Pronoun.NOSOTROS]: "tuvimos",
-            [Pronoun.ELLOS]: "tuvieron",
-        },
-    },
-    "venir": {
-        [Tense.PRETERITE]: {
-            [Pronoun.YO]: "vine",
-            [Pronoun.TU]: "viniste",
-            [Pronoun.EL]: "vino",
-            [Pronoun.NOSOTROS]: "vinimos",
-            [Pronoun.ELLOS]: "vinieron",
-        },
-    },
-    "poner": {
-        [Tense.PRETERITE]: {
-            [Pronoun.YO]: "puse",
-            [Pronoun.TU]: "pusiste",
-            [Pronoun.EL]: "puso",
-            [Pronoun.NOSOTROS]: "pusimos",
-            [Pronoun.ELLOS]: "pusieron",
-        },
-    },
-    "poder": {
-        [Tense.PRETERITE]: {
-            [Pronoun.YO]: "pude",
-            [Pronoun.TU]: "pudiste",
-            [Pronoun.EL]: "pudo",
-            [Pronoun.NOSOTROS]: "pudimos",
-            [Pronoun.ELLOS]: "pudieron",
-        },
-    },
-    "querer": {
-        [Tense.PRETERITE]: {
-            [Pronoun.YO]: "quise",
-            [Pronoun.TU]: "quisiste",
-            [Pronoun.EL]: "quiso",
-            [Pronoun.NOSOTROS]: "quisimos",
-            [Pronoun.ELLOS]: "quisieron",
         },
     },
 }
@@ -402,7 +352,15 @@ const YO_ZCO_VERBS = {
     "traducir": true,
 };
 
-// Verbs that get a zc in yo form, as a dict for inclusion checking
+const PRETERITE_JE_CONJUGATIONS = {
+    [Pronoun.YO]: "je",
+    [Pronoun.TU]: "jiste",
+    [Pronoun.EL]: "jo",
+    [Pronoun.NOSOTROS]: "jimos",
+    [Pronoun.ELLOS]: "jeron",
+};
+
+// Verbs that end in je in preterite yo, as a dict for inclusion checking
 const PRETERITE_JE_VERBS = {
     "bendecir": true,
     "conducir": true,
@@ -420,6 +378,25 @@ const PRETERITE_JE_VERBS = {
     "traducir": true,
     "traer": true,
 };
+
+const PRETERITE_NORMAL_IRREGULAR_CONJUGATIONS = {
+    [Pronoun.YO]: "e",
+    [Pronoun.TU]: "iste",
+    [Pronoun.EL]: "o",
+    [Pronoun.NOSOTROS]: "imos",
+    [Pronoun.ELLOS]: "ieron",
+};
+
+// Irregular stems in preterite that follow e, iste, o, imos, ieron
+const PRETERITE_NORMAL_IRREGULAR_STEMS = {
+    "estar": "estuv",
+    "tener": "tuv",
+    "poner": "pus",
+    "poder": "pud",
+    "saber": "sup",
+    "querer": "quis",
+    "venir": "vin",
+}
 
 // Weights of each tense (total = bag size)
 // Prime bag sizes are preferable to minimize overlap of different bags being
@@ -619,7 +596,8 @@ function generateVerbCategories() {
                 if (verb == "huir") {
                     categories[i]["yo irregulars"][verb] = 1;
                     isIrregular = false;
-                } else if (verb in PRETERITE_JE_VERBS) {
+                } else if (verb in PRETERITE_JE_VERBS
+                        || verb in PRETERITE_NORMAL_IRREGULAR_STEMS) {
                     isVeryIrregular = true;
                 } else if (verb.endsWith("car") || verb.endsWith("gar")
                         || verb.endsWith("zar")) {
@@ -732,21 +710,20 @@ function getConjugation(verb, tense, pronoun) {
         } else if (verb in YO_ZCO_VERBS) {
             stem = stem.slice(0, -1) + "zc";
         }
-    } else if (tense == Tense.PRETERITE && verb in PRETERITE_JE_VERBS) {
-        if (stem.endsWith("dec")) {
-            stem = stem.slice(0, -2) + "i";
-        } else if (stem.endsWith("c")) {
-            stem = stem.slice(0, -1);
-        }
+    } else if (tense == Tense.PRETERITE) {
+        if (verb in PRETERITE_JE_VERBS) {
+            if (stem.endsWith("dec")) {
+                stem = stem.slice(0, -2) + "i";
+            } else if (stem.endsWith("c")) {
+                stem = stem.slice(0, -1);
+            }
 
-        stem += "j";
+            return pronouns + stem + PRETERITE_JE_CONJUGATIONS[pronoun];
+        } else if (verb in PRETERITE_NORMAL_IRREGULAR_STEMS) {
+            stem = PRETERITE_NORMAL_IRREGULAR_STEMS[verb]
 
-        if (pronoun == Pronoun.YO) {
-            return pronouns + stem + "e";
-        } else if (pronoun == Pronoun.EL) {
-            return pronouns + stem + "o";
-        } else if (pronoun == Pronoun.ELLOS) {
-            return pronouns + stem + "eron";
+            return pronouns + stem
+                    + PRETERITE_NORMAL_IRREGULAR_CONJUGATIONS[pronoun];
         }
     }
 
