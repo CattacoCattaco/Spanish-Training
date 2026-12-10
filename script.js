@@ -70,77 +70,125 @@ const DEFINITIONS = {
             ["obtain", "acquire", "come by", "take on"]],
     "agradecer": [["thank"]],
     "almorzar": [["lunch", "eat lunch"]],
+    "apellidarse": [["be last named", "have the last name"]],
+    "apurarse": [["hurry", "hurry up"], ["worry"]],
     "argüir": [["argue", "make a case", "contend"], ["deduce"]],
+    "asustar": [["scare", "frighten"], ["startle"]],
+    "asustarse": [["get scared", "get frightened"],
+            ["be scared", "be frightened"]],
     "atañer": [["be of concern to", "have to do with", "concern"]],
     "atenerse": [["accept", "live with", "deal wth"], ["abide by"]],
     "atribuir": [["attribute"], ["assign", "give"]],
     "avergonzarse": [["feel ashamed", "feel embarrassed", "be ashamed",
             "be embarrassed"]],
+    "bañarse": [["shower", "take a shower"], ["bathe", "take a bath"],
+            ["swim"]],
     "bendecir": [["bless", "wish well", "sanctify", "favor", "favour"],
             ["thank"]],
     "caer": [["fall", "fall down"]],
-    "crecer": [["grow"]],
+    "callar": [["quiet"]],
+    "callarse": [["keep secret"], ["fall silent", "become quiet", "hush"]],
+    "cerrar": [["close", "shut"]],
     "comer": [["eat"]],
+    "costar": [["cost"]],
     "conducir": [["drive"], ["run", "manage"], ["lead to"]],
     "construir": [["construct", "build", "put up", "form"]],
     "contener": [["contain", "include"], ["hold back", "restrain"],
             ["control"]],
     "contradecir": [["contradict", "disagree with", "go against"]],
+    "crecer": [["grow"]],
     "dar": [["give", "hand", "pass", "donate"], ["teach"], ["bear", "produce"],
             ["organize", "organise", "throw", "hold"], ["cause to be", "make"]],
+    "deber": [["should", "be obligated to"], ["must"], ["owe (money)"]],
     "decir": [["say", "tell", "talk to"]],
     "deducir": [["deduce", "work out"], ["deduct", "subtract"]],
     "desdecir": [["retract", "go back on", "withdraw", "back down",
             "take back"]],
     "desleír": [["dissolve"], ["dilute"]],
     "desosar": [["debone"], ["pit", "stone"]],
+    "despedirse": [["say goodbye", "bid farewell", "see off"], ["resign"]],
     "despertarse": [["wake up"]],
     "desvaír": [["fade (something)", "fade"], ["diminish", "lessen"]],
+    "desvestirse": [["get undressed", "disrobe"]],
     "detener": [["stop"], ["detain", "hold", "arrest"]],
     "devolver": [["return", "bring back", "give back"]],
+    "divertirse": [["have fun", "have a good time"]],
     "disolver": [["dissolve"], ["break up"], ["disperse"]],
     "doler": [["hurt"]],
-    "dormir": [["sleep"]],
+    "dormir": [["sleep"], ["spend the night"], ["put to sleep"]],
+    "dormirse": [["fall asleep"], ["slack off", "get lazy"], ["get careless"],
+            ["go numb"]],
     "ducharse": [["shower", "take a shower"]],
+    "encontrar": [["find"], ["discover", "spot"], ["meet"]],
     "engreír": [["spoil", "indulge", "pamper"]],
     "engullir": [["gobble", "scarf", "wolf"], ["guzzle"]],
+    "enojar": [["anger", "infuriate", "irk", "irritate", "enrage", "outrage"]],
+    "enojarse": [["get angry", "get mad"], ["fight", "argue"], ["fall out"]],
+    "entender": [["understand"]],
     "entretener": [["entertain", "amuse"], ["distract"]],
+    "equivocarse": [["make a mistake", "be wrong", "be mistaken", "get wrong"]],
     "estar": [["be"]],
+    "evitar": [["avoid", "keep clear of", "stay away from"]],
     "freír": [["fry"]],
+    "fregar": [["wash"], ["scrub"], ["mop"]],
     "hablar": [["talk", "speak"]],
     "hacer": [["make"], ["do"]],
     "huir": [["run away", "flee", "evade"], ["escape", "break out"]],
     "inducir": [["induce", "force", "bring on"]],
     "inquirir": [["inquuire about", "ask about", "question"]],
+    "intentar": [["try", "attempt"]],
     "introducir": [["put into", "insert"], ["introduce"],
             ["enter", "type in", "get in"]],
     "ir": [["go"]],
+    "irse": [["leave", "be off"]],
     "jugar": [["play"], ["gamble with"]],
     "lavarse": [["wash", "wash up"]],
     "leer": [["read"]],
     "levantarse": [["get up", "stand up", "rise", "rise up", "get out of bed"],
             ["rise up to", "stand up against"], ["peel", "peel off"]],
+    "llamarse": [["be called", "have the name"]],
     "maldecir": [["curse", "wish harm to", "wish evil to"]],
     "mantener": [["uphold", "stick with", "affirm"], ["provide for"], ["keep"]],
     "maquillarse": [["put on makeup"]],
-    "mercer": [["deserve"], ["be worth"]],
+    "merecer": [["deserve"], ["be worth"]],
+    "mirarse": [["look at oneself", "check oneself out"]],
     "morder": [["bite"], ["pinch", "catch"]],
     "morir": [["die"]],
     "mover": [["move", "shift"], ["control", "activate", "drive"]],
     "muñir": [["rig", "manipulate"]],
+    "necesitar": [["need"]],
     "oír": [["hear"]],
     "oler": [["smell"]],
     "pagar": [["pay"]],
-    "pedir": [["order", "ask for", "request"]],
+    "pedir": [["order", "ask for", "request"], ["demand", "expect"],
+            ["purchase"]],
+    "peinarse": [["brush"], ["comb"]],
+    "pensar": [["think", "believe"]],
+    "perder": [["lose"], ["leak", "waste"], ["miss"]],
+    "pintar": [["paint"], ["draw"], ["seem", "appear", "look"], ["describe"]],
+    "pintarse": [["put on makeup", "wear makeup"]],
+    "planear": [["plan"], ["glide"]],
     "poder": [["can", "be able to"]],
     "poner": [["put"]],
+    "ponerse": [["set (sun)", "set (sky)", "set (spacce)"], ["put yourself"],
+            ["set about", "start to"], ["put on"], ["confront"], ["pick on"]],
     "predecir": [["predict"]],
+    "preferir": [["prefer"]],
     "producir": [["produce"], ["happen"]],
+    "quejarse": [["complain", "gripe"], ["groan"]],
     "querer": [["want"], ["love", "like"]],
+    "quitarse": [["get out of the way"], ["take off"]],
     "reargüir": [["retort"], ["dispute", "challenge"]],
+    "recomendar": [["recomend", "suggest", "advise"]],
     "reducir": [["reduce", "shrink", "shorten"], ["overcome"]],
     "reír": [["laugh"]],
+    "reírse": [["laugh"], ["laugh at", "make fun of", "ridicule"],
+            ["ignore", "disregard", "scoff at"]],
+    "regar": [["water"], ["spill"], ["flow through"]],
+    "relajarse": [["relax"], ["slack off"]],
     "remover": [["agitate", "stir", "toss", "shake"], ["remove", "oust"]],
+    "repetir": [["repeat", "do again", "do over"], ["imitate", "mimic"],
+            ["retake", "resit"], ["have seconds of", "have seconds"]],
     "reproducir": [["reproduce", "replicate", "copy", "duplicate", "repeat"],
             ["recur", "spread"]],
     "retener": [["retain"], ["hold prisoner"]],
@@ -148,20 +196,27 @@ const DEFINITIONS = {
             ["have a flavor", "have a flavour", "taste"]],
     "salir": [["go out", "leave"], ["go out with", "date"], 
             ["sprout", "come out"]],
+    "secarse": [["dry oneself", "dry oneself off"], ["dry up", "run dry"],
+            ["heal up", "heal over", "heal"]],
     "sentarse": [["sit", "sit down"], ["settle"]],
     "sentir": [["feel", "sense", "hear", "taste", "think"],
             ["regret", "feel bad about", "feel sorry about"]],
     "ser": [["be"]],
-    "servir": [["serve"]],
+    "servir": [["serve"], ["provide", "deliver"], ["function", "work"],
+            ["use as"], ["be useful for", "be good for"]],
     "sonreír": [["smile"]],
     "tañer": [["play (instrument)"], ["ring"]],
     "tener": [["have"]],
     "traducir": [["translate"], ["clarify", "reword", "explain", "rephrase"]],
     "traer": [["bring"], ["have on you", "have on hand", "hold"]],
+    "tratar": [["address"], ["have dealings with"], ["be about"], ["handle"],
+            ["treat", "cure"], ["try", "attempt"]],
     "tocar": [["touch"], ["play (instrument)"]],
     "venir": [["come", "arrive"], ["return", "come back"]],
+    "vestirse": [["get dressed"]],
     "ver": [["see", "watch"], ["understand"],
             ["consider", "look at", "go over", "examine"]],
+    "volar": [["fly"], ["bomb", "blow up", "explode"]],
     "volver": [["return", "come back"], ["start over", "do again", "redo"]],
     "zambullirse": [["dive", "plunge"], ["engross yourself"]],
 }
@@ -379,6 +434,22 @@ const BOOTS = {
     "oler": BOOT_O_HUE,
     "desosar": BOOT_O_HUE,
     "avergonzarse": BOOT_O_ÜE,
+    "pensar": BOOT_E_IE,
+    "entender": BOOT_E_IE,
+    "cerrar": BOOT_E_IE,
+    "recomendar": BOOT_E_IE,
+    "perder": BOOT_E_IE,
+    "regar": BOOT_E_IE,
+    "fregar": BOOT_E_IE,
+    "preferir": BOOT_E_IE,
+    "costar": BOOT_O_UE,
+    "encontrar": BOOT_O_UE,
+    "volar": BOOT_O_UE,
+    "repetir": BOOT_E_I,
+    "vestir": BOOT_E_I,
+    "desvestir": BOOT_E_I,
+    "divertir": BOOT_E_IE,
+    "despedirse": BOOT_E_I,
 };
 
 // Verbs that get a g in yo form, as a dict for inclusion checking
@@ -403,6 +474,7 @@ const YO_GO_VERBS = {
     "oír": true,
     "traer": true,
     "poner": true,
+    "hacer": true,
 };
 
 // Verbs that get a zc in yo form, as a dict for inclusion checking
@@ -668,7 +740,13 @@ function generateVerbCategories() {
             verbBags[i]["yo irregulars"] = [];
         }
 
-        for (verb in DEFINITIONS) {
+        for (ogVerb in DEFINITIONS) {
+            let verb = ogVerb;
+
+            if (verb.endsWith("se")) {
+                verb = verb.slice(0, -2);
+            }
+
             let isIrregular = hasSpecialConjugationAnyPronoun(
                     IRREGULAR_CONJUGATIONS, verb, i);
             let isVeryIrregular = hasSpecialConjugationAnyPronoun(
@@ -676,17 +754,17 @@ function generateVerbCategories() {
             
             if (isIrregular && hasSpecialConjugationYoOnly(
                     IRREGULAR_CONJUGATIONS, verb, i)) {
-                categories[i]["yo irregulars"][verb] = 1;
+                categories[i]["yo irregulars"][ogVerb] = 1;
                 isIrregular = false;
             } else if (isVeryIrregular && hasSpecialConjugationYoOnly(
                     VERY_IRREGULAR_CONJUGATIONS, verb, i)) {
-                categories[i]["yo irregulars"][verb] = 1;
+                categories[i]["yo irregulars"][ogVerb] = 1;
                 isVeryIrregular = false;
             }
                 
             if (i == Tense.PRESENT) {
                 if (verb in YO_GO_VERBS || verb in YO_ZCO_VERBS) {
-                    categories[i]["yo irregulars"][verb] = 1;
+                    categories[i]["yo irregulars"][ogVerb] = 1;
                 }
                 if (verb.endsWith("uir") || verb.endsWith("üir")
                         || verb.endsWith("aír") || verb.endsWith("oír")) {
@@ -698,7 +776,7 @@ function generateVerbCategories() {
                     isVeryIrregular = true;
                 } else if (verb.endsWith("car") || verb.endsWith("gar")
                         || verb.endsWith("zar")) {
-                    categories[i]["yo irregulars"][verb] = 1;
+                    categories[i]["yo irregulars"][ogVerb] = 1;
                 } else if (verb.endsWith("ñer") || verb.endsWith("ller")
                         || verb.endsWith("ñir") || verb.endsWith("llir")) {
                     isIrregular = true;
@@ -706,11 +784,11 @@ function generateVerbCategories() {
             }
 
             if (isIrregular || isVeryIrregular) {
-                categories[i]["irregulars"][verb] = 1;
+                categories[i]["irregulars"][ogVerb] = 1;
             } else if (verb in BOOTS) {
-                categories[i]["boots"][verb] = 1;
+                categories[i]["boots"][ogVerb] = 1;
             } else {
-                categories[i]["regulars"][verb] = 1;
+                categories[i]["regulars"][ogVerb] = 1;
             }
         }
     }
