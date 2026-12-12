@@ -18,10 +18,4 @@ processes.register("/definitions/", (req, res) => {
     }
 });
 
-exports.getDefinition = (verb) => {
-    if (!verb in DEFINITIONS) {
-        return [];
-    }
-    
-    return DEFINITIONS[verb];
-};
+module.exports = { DEFINITIONS };

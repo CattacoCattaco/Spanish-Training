@@ -8,6 +8,10 @@ const CERT_DIR = process.env.CERT_DIR || "../certificate/";
 
 let callbacks = {};
 
+function register (url, callback) {
+    callbacks[url] = callback;
+}
+
 // Path to your SSL/TLS certificate and key
 const sslOptions = {
     key: fs.readFileSync(path.join(__dirname, CERT_DIR + 'key.pem')),
@@ -54,9 +58,6 @@ const server = https.createServer(sslOptions, (req, res) => {
 
 server.listen(PORT, () => {
     console.log(`server started on port ${PORT}`);
-})
+});
 
-exports.throw404 = throw404;
-exports.register = (url, callback) => {
-    callbacks[url] = callback;
-}
+module.exports = {register, throw404};
