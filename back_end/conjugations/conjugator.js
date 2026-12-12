@@ -1,3 +1,5 @@
+const url = require('url');
+
 const processes = require('../processes/processes');
 const {
     Pronoun,
@@ -162,3 +164,18 @@ function getConjugation(verb, tense, pronoun) {
     console.log("Couldn't match verb ending");
     return "ERROR";
 }
+
+processes.register("/conjugate", (req, res) => {
+    const parsedURL = url.parse(req.url,true);
+    const query = parsedURL.query;
+
+    if (!("pronoun" in query && "tense" in query && "verb" in query)) {
+        processes.throw400(res);
+    }
+
+    let pronoun = query.pronoun;
+    let tense = query.tense;
+    let verb = query.verb;
+
+    processes.returnPlainText(res, getConjugation(verb, tense, pronoun));
+})

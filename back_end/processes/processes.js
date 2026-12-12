@@ -29,9 +29,19 @@ function returnAsJson(res, data) {
     res.end(JSON.stringify(data));
 }
 
+function returnPlainText(res, string) {
+    res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end(string);
+}
+
+function throw400(res) {
+    res.writeHead(400, { 'Content-Type': 'text/html' });
+    res.end('<h1>400 Invalid Request :(</h1>');
+}
+
 function throw404(res) {
     res.writeHead(404, { 'Content-Type': 'text/html' });
-    res.end('<h1>404 Page Not Found</h1>');
+    res.end('<h1>404 Page Not Found :(</h1>');
 }
 
 const server = https.createServer(sslOptions, (req, res) => {
@@ -65,4 +75,10 @@ server.listen(PORT, () => {
     console.log(`server started on port ${PORT}`);
 });
 
-module.exports = {register, returnAsJson, throw404};
+module.exports = {
+    register,
+    returnAsJson,
+    returnPlainText,
+    throw400,
+    throw404,
+};
