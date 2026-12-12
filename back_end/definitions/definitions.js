@@ -11,10 +11,9 @@ processes.register("/definitions/", (req, res) => {
     const requestedVerb = req.url.slice(13);
 
     if (requestedVerb in DEFINITIONS) {
-        res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-        res.end(`<h1>${DEFINITIONS[requestedVerb]}</h1>`);
+        processes.returnAsJson(res, DEFINITIONS[requestedVerb]);
     } else {
-        throw404(res);
+        processes.throw404(res);
     }
 });
 

@@ -120,8 +120,7 @@ function newVerbConjugation() {
 }
 
 processes.register("/new-question/", (req, res) => {
-    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
-    res.end(JSON.stringify(newVerbConjugation()));
+    processes.returnAsJson(res, newVerbConjugation());
 })
 
 module.exports = { };

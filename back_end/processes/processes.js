@@ -24,6 +24,11 @@ const sslOptions = {
             require('constants').SSL_OP_NO_TLSv1_1
 };
 
+function returnAsJson(res, data) {
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+    res.end(JSON.stringify(data));
+}
+
 function throw404(res) {
     res.writeHead(404, { 'Content-Type': 'text/html' });
     res.end('<h1>404 Page Not Found</h1>');
@@ -60,4 +65,4 @@ server.listen(PORT, () => {
     console.log(`server started on port ${PORT}`);
 });
 
-module.exports = {register, throw404};
+module.exports = {register, returnAsJson, throw404};
