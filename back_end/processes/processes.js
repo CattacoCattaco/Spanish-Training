@@ -1,0 +1,62 @@
+const https = require("https");
+const fs = require("fs");
+const path = require('path');
+require("dotenv").config();
+
+const PORT = process.env.PORT || 8008;
+const CERT_DIR = process.env.CERT_DIR || "../certificate/";
+
+let callbacks = {};
+
+// Path to your SSL/TLS certificate and key
+const sslOptions = {
+    key: fs.readFileSync(path.join(__dirname, CERT_DIR + 'key.pem')),
+    cert: fs.readFileSync(path.join(__dirname, CERT_DIR + 'cert.pem')),
+    // Enable all security features
+    minVersion: 'TLSv1.2',
+    // Recommended security settings
+    secureOptions: require('constants').SSL_OP_NO_SSLv3 |
+            require('constants').SSL_OP_NO_TLSv1 |
+            require('constants').SSL_OP_NO_TLSv1_1
+};
+
+function throw404(res) {
+    res.writeHead(404, { 'Content-Type': 'text/html' });
+    res.end('<h1>404 Page Not Found</h1>');
+}
+
+const server = https.createServer(sslOptions, (req, res) => {
+    // Security headers
+    res.setHeader('Strict-Transport-Security',
+            'max-age=31536000; includeSubDomains');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+    res.setHeader('X-XSS-Protection', '1; mode=block');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+
+    if (!req.url) {
+        throw404(res);
+    }
+
+    let pathMatched = false;
+
+    for (url in callbacks) {
+        if (req.url.startsWith(url)) {
+            callbacks[url](req, res);
+            pathMatched = true;
+        }
+    }
+
+    if (!pathMatched) {
+        throw404(res);
+    }
+});
+
+server.listen(PORT, () => {
+    console.log(`server started on port ${PORT}`);
+})
+
+exports.throw404 = throw404;
+exports.register = (url, callback) => {
+    callbacks[url] = callback;
+}
