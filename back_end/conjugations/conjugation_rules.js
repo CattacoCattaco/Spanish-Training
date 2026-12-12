@@ -447,6 +447,7 @@ module.exports = {
     PRETERITE_JE_VERBS,
     PRETERITE_NORMAL_IRREGULAR_CONJUGATIONS,
     PRETERITE_NORMAL_IRREGULAR_STEMS,
+    REFLEXIVE_PRONOUNS,
     getVerbEnding,
     hasSpecialConjugation,
     hasSpecialConjugationAnyPronoun,

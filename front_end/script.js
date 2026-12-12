@@ -139,9 +139,10 @@ async function checkAnswer() {
         isCorrect = answer == correctAnswer;
     } else if (stage == Stage.DEFINITION) {
         let response = await requestData(
-            "definition",
+            "check-definition",
             getQueryString({
                 verb: currentVerb,
+                guesses: answer,
             }),
             "application/json",
         );
@@ -151,32 +152,10 @@ async function checkAnswer() {
             return ;
         }
 
-        let definitions = await response.json();
+        let checkResults = await response.json();
 
-        let guesses = answer.replaceAll(/,\s*/g, ",").replaceAll("to ", "")
-        guesses = guesses.split(",");
-
-        isCorrect = true;
-        for (let i = 0; i < definitions.length; i++) {
-            correctAnswer += definitions[i][0] + ", ";
-
-            if(isCorrect) {
-                let definitionIncluded = false;
-
-                for (let j = 0; j < guesses.length; j++) {
-                    if (definitions[i].includes(guesses[i])) {
-                        definitionIncluded = true;
-                        break;
-                    }
-                }
-                
-                if (!definitionIncluded) {
-                    isCorrect = false;
-                }
-            }
-        }
-
-        correctAnswer = correctAnswer.slice(0, -2);
+        isCorrect = checkResults.isCorrect;
+        correctAnswer = checkResults.correctAnswer;
     }
 
     if (isCorrect) {
