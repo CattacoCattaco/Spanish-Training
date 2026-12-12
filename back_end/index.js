@@ -6,37 +6,55 @@ require("dotenv").config();
 const PORT = process.env.PORT || 8008;
 const CERT_DIR = process.env.CERT_DIR || "certificate/";
 
+const DEFINITIONS_PATH = path.join(__dirname, 'data/definitions.json');
+
+const DEFINITIONS = JSON.parse(fs.readFileSync(DEFINITIONS_PATH));
+
 // Path to your SSL/TLS certificate and key
 const sslOptions = {
-  key: fs.readFileSync(path.join(__dirname, CERT_DIR + 'key.pem')),
-  cert: fs.readFileSync(path.join(__dirname, CERT_DIR + 'cert.pem')),
-  // Enable all security features
-  minVersion: 'TLSv1.2',
-  // Recommended security settings
-  secureOptions: require('constants').SSL_OP_NO_SSLv3 |
-              require('constants').SSL_OP_NO_TLSv1 |
-              require('constants').SSL_OP_NO_TLSv1_1
+    key: fs.readFileSync(path.join(__dirname, CERT_DIR + 'key.pem')),
+    cert: fs.readFileSync(path.join(__dirname, CERT_DIR + 'cert.pem')),
+    // Enable all security features
+    minVersion: 'TLSv1.2',
+    // Recommended security settings
+    secureOptions: require('constants').SSL_OP_NO_SSLv3 |
+            require('constants').SSL_OP_NO_TLSv1 |
+            require('constants').SSL_OP_NO_TLSv1_1
 };
 
-const server = https.createServer(sslOptions, (req, res) => {
-  // Security headers
-  res.setHeader('Strict-Transport-Security',
-            'max-age=31536000; includeSubDomains');
-  res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
-  res.setHeader('X-XSS-Protection', '1; mode=block');
-  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+function throw404(res) {
+    res.writeHead(404, { 'Content-Type': 'text/html' });
+    res.end('<h1>404 Page Not Found</h1>');
+}
 
-  // Handle different routes
-  if (req.url === '/') {
-    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-    res.end('<h1>Hi</h1>');
-  } else {
-    res.writeHead(404, { 'Content-Type': 'text/plain' });
-    res.end('404 Not Found');
-  }
+const server = https.createServer(sslOptions, (req, res) => {
+    // Security headers
+    res.setHeader('Strict-Transport-Security',
+            'max-age=31536000; includeSubDomains');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+    res.setHeader('X-XSS-Protection', '1; mode=block');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+
+    // Handle different routes
+    if (req.url === '/') {
+        res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+        res.end('<h1>Hi</h1>');
+    } else if (req.url.startsWith("/definitions/")) {
+        const requestedVerb = req.url.slice(13);
+
+        if (requestedVerb in DEFINITIONS) {
+            res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+            res.end(`<h1>${DEFINITIONS[requestedVerb]}</h1>`);
+        } else {
+            throw404(res);
+        }
+    } else {
+        throw404(res);
+    }
 });
 
 server.listen(PORT, () => {
     console.log(`server started on port ${PORT}`);
+    console.log(`abstenerse means ${DEFINITIONS["abstenerse"][0][0]}`)
 })
