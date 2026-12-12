@@ -119,7 +119,7 @@ function newVerbConjugation() {
     return question;
 }
 
-processes.register("/new-question/", (req, res) => {
+processes.register("/new-question", (req, res) => {
     processes.returnAsJson(res, newVerbConjugation());
 })
 

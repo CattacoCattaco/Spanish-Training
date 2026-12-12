@@ -166,7 +166,7 @@ function getConjugation(verb, tense, pronoun) {
 }
 
 processes.register("/conjugate", (req, res) => {
-    const parsedURL = url.parse(req.url,true);
+    const parsedURL = url.parse(req.url, true);
     const query = parsedURL.query;
 
     if (!("pronoun" in query && "tense" in query && "verb" in query)) {

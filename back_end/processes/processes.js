@@ -1,4 +1,5 @@
 const https = require("https");
+const url = require('url');
 const fs = require("fs");
 const path = require('path');
 require("dotenv").config();
@@ -56,17 +57,13 @@ const server = https.createServer(sslOptions, (req, res) => {
     if (!req.url) {
         throw404(res);
     }
+    
+    const parsedURL = url.parse(req.url, true);
+    const pathname = parsedURL.pathname;
 
-    let pathMatched = false;
-
-    for (url in callbacks) {
-        if (req.url.startsWith(url)) {
-            callbacks[url](req, res);
-            pathMatched = true;
-        }
-    }
-
-    if (!pathMatched) {
+    if (pathname in callbacks) {
+        callbacks[pathname](req, res);
+    } else {
         throw404(res);
     }
 });
