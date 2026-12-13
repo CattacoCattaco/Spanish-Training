@@ -6,7 +6,10 @@ const INCORRECT_POPUP = document.getElementById("incorrect-popup");
 const INCORRECT_LABEL = document.getElementById("incorrect-label");
 const CLOSE_INCORRECT_POPUP = document.getElementById("close-incorrect-popup");
 
-const DATA_URL = "http://localhost:8008/";
+const LOCAL_URL = "http://localhost:8008/";
+const SERVER_URL = "https://spanish.pookstir.hackclub.app/";
+
+const DATA_URL = SERVER_URL;
 
 const Stage = {
     CONJUGATION: 0,
