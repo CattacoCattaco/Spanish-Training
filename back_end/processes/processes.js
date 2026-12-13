@@ -1,4 +1,4 @@
-const https = require("https");
+const http = require("http");
 const url = require('url');
 const fs = require("fs");
 const path = require('path');
@@ -13,17 +13,17 @@ function register (url, callback) {
     callbacks[url] = callback;
 }
 
-// Path to your SSL/TLS certificate and key
-const sslOptions = {
-    key: fs.readFileSync(path.join(__dirname, CERT_DIR + 'key.pem')),
-    cert: fs.readFileSync(path.join(__dirname, CERT_DIR + 'cert.pem')),
-    // Enable all security features
-    minVersion: 'TLSv1.2',
-    // Recommended security settings
-    secureOptions: require('constants').SSL_OP_NO_SSLv3 |
-            require('constants').SSL_OP_NO_TLSv1 |
-            require('constants').SSL_OP_NO_TLSv1_1
-};
+// // Path to your SSL/TLS certificate and key
+// const sslOptions = {
+//     key: fs.readFileSync(path.join(__dirname, CERT_DIR + 'key.pem')),
+//     cert: fs.readFileSync(path.join(__dirname, CERT_DIR + 'cert.pem')),
+//     // Enable all security features
+//     minVersion: 'TLSv1.2',
+//     // Recommended security settings
+//     secureOptions: require('constants').SSL_OP_NO_SSLv3 |
+//             require('constants').SSL_OP_NO_TLSv1 |
+//             require('constants').SSL_OP_NO_TLSv1_1
+// };
 
 function returnAsJson(res, data) {
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
@@ -45,7 +45,7 @@ function throw404(res) {
     res.end('<h1>404 Page Not Found :(</h1>');
 }
 
-const server = https.createServer(sslOptions, (req, res) => {
+const server = http.createServer((req, res) => {
     // Security headers
     res.setHeader('Strict-Transport-Security',
             'max-age=31536000; includeSubDomains');
