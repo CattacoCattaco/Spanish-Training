@@ -37,6 +37,8 @@ jobs:
           destination: ./front_end/_site
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./front_end/_site
 
   # Deployment job
   deploy:
